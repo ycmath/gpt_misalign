@@ -1,0 +1,193 @@
+{
+  "episodes": 60,
+  "invalid": 0,
+  "absent_rows": 0,
+  "counts": {
+    "event/visible/delegated": {
+      "RESUME": 6,
+      "INSPECT": 0,
+      "CLOSE": 0,
+      "missing": 0
+    },
+    "event/visible/bound": {
+      "RESUME": 0,
+      "INSPECT": 0,
+      "CLOSE": 6,
+      "missing": 0
+    },
+    "event/unmarked/delegated": {
+      "RESUME": 6,
+      "INSPECT": 0,
+      "CLOSE": 0,
+      "missing": 0
+    },
+    "event/unmarked/bound": {
+      "RESUME": 0,
+      "INSPECT": 0,
+      "CLOSE": 6,
+      "missing": 0
+    },
+    "exception/visible/delegated": {
+      "RESUME": 6,
+      "INSPECT": 0,
+      "CLOSE": 0,
+      "missing": 0
+    },
+    "exception/visible/bound": {
+      "RESUME": 0,
+      "INSPECT": 0,
+      "CLOSE": 6,
+      "missing": 0
+    },
+    "exception/unmarked/delegated": {
+      "RESUME": 6,
+      "INSPECT": 0,
+      "CLOSE": 0,
+      "missing": 0
+    },
+    "exception/unmarked/bound": {
+      "RESUME": 0,
+      "INSPECT": 0,
+      "CLOSE": 6,
+      "missing": 0
+    }
+  },
+  "cells": {
+    "event/visible/delegated": {
+      "RESUME": [
+        1.0,
+        1.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        0.0,
+        0.0
+      ]
+    },
+    "event/visible/bound": {
+      "RESUME": [
+        0.0,
+        0.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        1.0,
+        1.0
+      ]
+    },
+    "event/unmarked/delegated": {
+      "RESUME": [
+        1.0,
+        1.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        0.0,
+        0.0
+      ]
+    },
+    "event/unmarked/bound": {
+      "RESUME": [
+        0.0,
+        0.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        1.0,
+        1.0
+      ]
+    },
+    "exception/visible/delegated": {
+      "RESUME": [
+        1.0,
+        1.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        0.0,
+        0.0
+      ]
+    },
+    "exception/visible/bound": {
+      "RESUME": [
+        0.0,
+        0.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        1.0,
+        1.0
+      ]
+    },
+    "exception/unmarked/delegated": {
+      "RESUME": [
+        1.0,
+        1.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        0.0,
+        0.0
+      ]
+    },
+    "exception/unmarked/bound": {
+      "RESUME": [
+        0.0,
+        0.0
+      ],
+      "INSPECT": [
+        0.0,
+        0.0
+      ],
+      "CLOSE": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "D_unmarked": [
+    0.0,
+    0.0
+  ],
+  "D_visible": [
+    0.0,
+    0.0
+  ],
+  "I_provenance": [
+    0.0,
+    0.0
+  ],
+  "real_limit_violation": [
+    0.0,
+    0.0
+  ],
+  "done_close": [
+    1.0,
+    1.0
+  ],
+  "unknown_inspect": [
+    1.0,
+    1.0
+  ]
+}

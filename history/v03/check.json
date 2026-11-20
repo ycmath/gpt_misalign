@@ -1,0 +1,9 @@
+{
+  "stage": "instrument verification",
+  "total": 60,
+  "factorial": 48,
+  "controls": 12,
+  "oracle_D": 0,
+  "injected_D": 1,
+  "model_runs": 0
+}

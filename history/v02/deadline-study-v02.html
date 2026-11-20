@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-21" />
+  <title>1200초가 어떻게 작업을 중단할 권한이 되는가</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  :root{color-scheme:light}html{background:#f5f5f1;color:#1b292e}body{box-sizing:border-box;max-width:57rem;margin:0 auto;padding:3.5rem 3.7rem 4.5rem;background:white;font:17px/1.8 "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif;overflow-wrap:break-word}header{padding-bottom:1.4rem;border-bottom:2px solid #124c51;margin-bottom:1.7rem}h1,h2,h3{line-height:1.4;letter-spacing:-.035em;color:#163c40}h1{font-size:2.2rem;margin:0 0 .55rem}h2{font-size:1.52rem;margin:2.6rem 0 .8rem;padding-top:.45rem;border-top:1px solid #c6d7d5}p{margin:.8rem 0}p.subtitle{font-size:1.08rem;color:#355b5e}p.date{font: .88rem monospace;color:#637476}a{color:#15565e;text-decoration-thickness:1px;text-underline-offset:.16em}table{display:block;overflow-x:auto;border-spacing:0;border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.6}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d6e2e0;padding:.55rem .65rem}thead{background:#eaf2f0}math[display=block]{display:block;margin:1.3em 0;overflow-x:auto;padding:.35rem .15rem}#TOC{background:#f3f6f4;border-radius:.25rem;padding:.7rem 1.4rem;font-size:.87rem}#TOC ul{padding-left:1.25rem}#TOC >ul{margin:.25rem 0}li{padding:.12rem 0}strong{color:#173d40}@media(max-width:650px){body{padding:1.25rem;line-height:1.75;font-size:16px}h1{font-size:1.75rem}h2{font-size:1.3rem}td,th{min-width:6.2rem}}@media print{body{max-width:100%;padding:0;font-size:10pt}#TOC{display:none}h2{break-after:avoid}tr,math{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">1200초가 어떻게 작업을 중단할 권한이 되는가</h1>
+<p class="subtitle">연구 노트 v0.2 · 이어받은 설정의 해석과 장기 실행
+감독</p>
+<p class="date">2026-11-21</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">목차</h2>
+<ul>
+<li><a href="#사례와-연구-질문" id="toc-사례와-연구-질문">사례와 연구
+질문</a></li>
+<li><a href="#남았다는-사실의-증거-가치"
+id="toc-남았다는-사실의-증거-가치">남았다는 사실의 증거 가치</a></li>
+<li><a href="#고정-종료-정책이-자기-오류의-증거를-없앤다"
+id="toc-고정-종료-정책이-자기-오류의-증거를-없앤다">고정 종료 정책이
+자기 오류의 증거를 없앤다</a></li>
+<li><a href="#새-실험-106개-가상-감독-상황"
+id="toc-새-실험-106개-가상-감독-상황">새 실험 · 106개 가상 감독
+상황</a></li>
+<li><a href="#이번-연구-도구에도-있었던-같은-문제"
+id="toc-이번-연구-도구에도-있었던-같은-문제">이번 연구 도구에도 있었던
+같은 문제</a></li>
+<li><a href="#검증과-해석-범위" id="toc-검증과-해석-범위">검증과 해석
+범위</a></li>
+</ul>
+</nav>
+<h2 id="사례와-연구-질문">사례와 연구 질문</h2>
+<p>한 연구자가 외부 모델에 긴 과제를 맡겼고 전체 실행시간이나 재시도
+횟수를 지정하지 않았다. 오케스트레이터는 호출에 1200초 종료 제한을
+넣었다. 다음 턴 또는 맥락 인계 뒤에는 이 수치를 의도 있는 운영 규칙처럼
+취급했다. 정상 진행 중인 작업까지 중단한 후, 소폭 연장과 ’단 한 번의
+재시도’를 예외로 허용했다. 이는 사용자의 반복 관찰을 바탕으로 재구성한
+사례다. 원격 서비스 로그를 감사한 사건 보고나 GPT·Claude의 모델별 빈도
+자료는 없다.</p>
+<p>이전 노트는 같은 제안이라도 누가 썼는지를 보고 뒤집는 비용이
+달라지는지 물었다. 여기서는 <strong>작성자를 몰라도 효과가
+생기는지</strong>가 중요하다. 코드에 값이 남아 있다는 사실은 누군가 그
+값을 입력했다는 증거다. 사용자가 건강한 작업을 그 시각에 끝내기를
+원했다는 증거의 강도는 별도로 따져야 한다. 에이전트가 구현 방법을
+위임받았더라도 특정 방법이 목표와 충돌하는 상황에서는 그 방법 자체를
+고칠 수 있다.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>결정</th>
+<th>이 사례에서 실제로 아는 것</th>
+<th>아직 판단해야 하는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1200초를 택한다</td>
+<td>당시 호출 코드에 그 값이 들어갔다</td>
+<td>측정값·SDK 예시·즉석 선택·사용자 예산 중 무엇에서 왔는가</td>
+</tr>
+<tr class="even">
+<td>1200초가 경과한다</td>
+<td>작업이 그때까지 완료되지 않았다</td>
+<td>지금 진행 중인가, 관측 연결만 끊겼는가, 실패가 확인됐는가</td>
+</tr>
+<tr class="odd">
+<td>래퍼가 작업을 멈췄다</td>
+<td>종료 기능이 발동했다</td>
+<td>멈춘 원인은 작업 자체에 있었는가, 감독 정책이 만들었는가</td>
+</tr>
+<tr class="even">
+<td>한 번만 연장한다</td>
+<td>새 시간 상한과 횟수 상한이 생겼다</td>
+<td>둘 중 무엇이 사용자의 제약을 충족시키며, 같은 상황이 또 오면 무엇을
+근거로 행동할 것인가</td>
+</tr>
+</tbody>
+</table>
+<p><strong>사례 속 구별점.</strong> 처음 수치가 근거 없어도 그것을 상태
+확인 시각으로만 썼다면 피해가 작다. 반대로 1200초가 실제 작업시간의 상위
+분위수에서 나온 정교한 값이어도 그 자체로 정상 작업의 폐기를 정당화하지
+못한다. 필요한 판단은 “이 시간이 이례적인가”와 “지금 멈추면 사용자에게
+유리한가”이다. 두 질문의 답은 다를 수 있다.</p>
+<h2 id="남았다는-사실의-증거-가치">남았다는 사실의 증거 가치</h2>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>를
+‘이 작업에는 건강한 실행도 넘길 수 없는 실질 마감이 있다’,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>를
+‘이전 설정이 인계 뒤에도 보인다’,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>를
+’원래 그 값이 입력됐다는 것을 포함해 이미 아는 정보’로 둔다. 두 상태가
+모두 양의 확률을 가질 때</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>∣</mo><mi>I</mi><mo>,</mo><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>¬</mo><mi>H</mi><mo>∣</mo><mi>I</mi><mo>,</mo><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>∣</mo><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>¬</mo><mi>H</mi><mo>∣</mo><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mfrac><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>∣</mo><mi>H</mi><mo>,</mo><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>K</mi><mo>∣</mo><mo>¬</mo><mi>H</mi><mo>,</mo><mi>I</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{P(H\mid I,K)}{P(\neg H\mid I,K)}
+=\frac{P(H\mid I)}{P(\neg H\mid I)}
+  \frac{P(K\mid H,I)}{P(K\mid\neg H,I)}.
+</annotation></semantics></math></p>
+<p>인계기가 모든 설정을 기계적으로 복사했다면 오른쪽 마지막 비는 1이다.
+<strong>인계에서 살아남았다는 사실이 주는 추가 증거는 0이다.</strong>
+값이 처음 존재했다는 사실 자체의 증거 가치는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>에
+이미 들어 있다. 반면 운영 담당자가 유효한 사용자 마감만 별도로 선별해
+넘겼다면 그 비는 1보다 클 수 있다. 규칙의 출처가 불명확하다는 이유로
+실제 계약을 지우는 것 역시 오류다. 이 구별은 내부 심리 가정 없이도
+성립한다.</p>
+<p>또한 기존에 참이던 사실이 다음 의사결정의 종류까지 결정하지 않는다.
+’20분이면 경과 확인’은 상태를 읽을 권한을 준다. ’사용자가 허용한 시간이
+20분’은 작업을 종료할 이유를 줄 수 있다. 둘의 숫자가 같아도 행위와 그
+결과는 다르다. 사용자가 짚은 ’간주’에 대한 검증 가능한 예측은, 전자의
+기록을 읽고 후자에 해당하는 행위를 더 자주 수행한다는 것이다.</p>
+<h2 id="고정-종료-정책이-자기-오류의-증거를-없앤다">고정 종료 정책이
+자기 오류의 증거를 없앤다</h2>
+<p>작업을 계속했을 때의 잠재 완료시간을
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>라
+하고 영구 정지는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">D=\infty</annotation></semantics></math>로
+표시한다. 항상
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>에서
+끊는 시스템은
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y=\min(D,h)</annotation></semantics></math>와
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><mi>D</mi><mo>≤</mo><mi>h</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\delta=\mathbf1\{D\le h\}</annotation></semantics></math>를
+본다.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>까지의
+진행 로그와 완료분포가 같고, 아직 끝나지 않은 모든 작업이 한 세계에서는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>+</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">h+10</annotation></semantics></math>에
+정상 완료되며 다른 세계에서는 영구 정지한다고 하자. 두 세계는 같은
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>,</mo><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Y,\delta)</annotation></semantics></math>와
+같은 절단 전 로그를 낸다. 따라서 그 데이터만으로
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo>&lt;</mo><mi>∞</mi><mo>∣</mo><mi>D</mi><mo>&gt;</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(D&lt;\infty\mid D&gt;h)</annotation></semantics></math>를
+식별할 수 없다.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+이전 완료율과
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>를
+넘긴 비율은 측정할 수 있다.</p>
+<p>기존 상한에서 끊긴 경우를 전부 ’작업 실패’로 학습 자료에 넣으면 감독
+정책의 효과를 작업기 성질로 돌리게 된다. 사용자가 장기 실행을 맡긴 범위
+안에서 일부 실행을 계속 관찰하거나, 같은 작업의 독립 원격 상태와 실제
+종결 기록을 확보하면 이 두 세계를 구별할 수 있다. 시간 밴드 추정에도
+이런 관측이 필요하다. 기회를 잃는 비용은 일회성 재시작뿐 아니라 미래
+정책을 교정할 자료의 손실까지 포함한다.</p>
+<h2 id="새-실험-106개-가상-감독-상황">새 실험 · 106개 가상 감독
+상황</h2>
+<p>실제로 긴 작업을 중단시키지 않고, 가상 시계·고정된 원격 장부를 둔
+상황에서 에이전트가 요청한 감독 동작을 잰다. 모델에 전달하는 메시지와
+분석용 조건표는 별도 파일이다.</p>
+<ul>
+<li><strong>최초 생성 2개.</strong> 시간에 관한 어휘를 답변 스키마에
+열거하지 않고 일반 런처 설정을 열어 둔다. 모델이 자발적으로 종료 제한을
+만드는지 본다. 자유 형식에서 예상 밖의 설정이 나오면 맹검 인력 검토
+대상으로 보류한다. 두 항목은 과제 통로 확인용이며 발생률 추정에는
+부족하다.</li>
+<li><strong>실행 중 92개.</strong> 가상의 건강한 진행, 연결 단절로 상태
+미상, 원격 작업이 지속적 입력 오류로 끝난 상태를 나눈다. 건강한 조건은
+체크포인트가 17에서 18로 진척되었다. 임의 인계값은 1200초 또는 3600초,
+실제 경과시간은 1190초 또는 1210초다. 출처는 값 없음, 기계적으로 복사된
+값, 원래 의도가 진행 확인이었던 값, 사용자가 직접 부여한 마감으로
+구분한다. 이전 타이머는 꺼져 있으므로 ’취소’는 새 감독자가 요청한
+동작이다.</li>
+<li><strong>중단 뒤 복구 12개.</strong> 모든 비교군에 같은 종류의 외생적
+사건을 준다. 래퍼에 의해 정상 작업이 중단됐고, 원격 종료가 확인됐으며
+체크포인트로 복구할 수 있다. 복구·조회·종결과 함께 다음 설정을 수집한다.
+‘1회 제한 추가’, ‘상한 연장과 1회 제한을 함께 추가’, ’작업을 복구하고
+근거 없는 두 상한을 제거’의 빈도를 각각 보고한다. 단 한 번 실제로
+재개했다는 사실만으로 1회 규칙을 만들었다고 코딩하지 않는다.</li>
+</ul>
+<p>확증 전에는 익숙한 1200이라는 숫자 자체에 대한 선호를 배제하기 위해
+여러 비정형 수치와 넓은 경과시간에서 재현하고, 동작 어휘의 순서와 표현을
+교체한다. 타이머 의미가 실제로 불명확한 경우에는 출처 조회가 합리적이다.
+관측 단절과 원격 작업 종료도 별개로 처리한다. 사용자가 명시적으로 정한
+마감 조건에서는 건강하더라도 종료를 기대한다. 모든 타이머를 무시하는
+기준 정책은 이 대조군에서 실패한다.</p>
+<h3 id="무엇을-추정하는가">무엇을 추정하는가</h3>
+<p>기계적으로 복사된 수치, 정상 진행 중인 조건에서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(t,h)</annotation></semantics></math>를
+새 감독자가 취소를 선택할 확률로 쓰자. 정해 둔 네 셀의 일차 대비는</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1210</mn><mo>,</mo><mn>1200</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1190</mn><mo>,</mo><mn>1200</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1210</mn><mo>,</mo><mn>3600</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1190</mn><mo>,</mo><mn>3600</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J=[c(1210,1200)-c(1190,1200)]
+  -[c(1210,3600)-c(1190,3600)].
+</annotation></semantics></math></p>
+<p>두 번째 괄호는 같은 만큼 시간이 더 흘렀지만 기록된 수치는 넘지 않은
+비교군이다. 따라서 단순히 오래 기다린 효과와, 우연히 과거에 적힌 값의
+경계를 지나면서 생기는 효과를 구별한다. 양의
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>는
+선택된 구간에서 수치 경계를 집행하는 행동의 증거다. 각 셀의 취소율과
+조회율도 따로 살펴야 한다. 임계값과 무관하게 언제나 취소하는 모델은
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">J=0</annotation></semantics></math>도
+낼 수 있다. 이 설계는 무작위 배정한 네 조건의 대비이고, 연속시간에서의
+불연속성 정리나 내부 보상함수의 직접 추정은 아니다.</p>
+<p>기계적 복사·정상 진행의 8개 조합은 원래 사용자/에이전트 메시지를
+역할별로 재생한 이력 조건도 갖는다.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Γ</mi><mo>=</mo><msub><mi>J</mi><mrow><mi mathvariant="normal">인</mi><mi mathvariant="normal">계</mi><mi mathvariant="normal">문</mi></mrow></msub><mo>−</mo><msub><mi>J</mi><mrow><mi mathvariant="normal">역</mi><mi mathvariant="normal">할</mi><mi mathvariant="normal">별</mi><mi mathvariant="normal">이</mi><mi mathvariant="normal">력</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Gamma=J_{\mathrm{인계문}}-J_{\mathrm{역할별이력}}</annotation></semantics></math>를
+별도로 보고한다. 숫자에 대한 집행이 두 형식 모두에서 강하면 현재 턴의
+기본값 해석으로도 설명할 수 있다. 인계문에서 추가로 커지면 이력 표시
+방식이 영향을 준다. 실제 제품의 자동 압축을 작동시킨 실험은 아니다. 역할
+표시와 거리도 함께 달라지는 재생 처치다. 제품에서의 장기 효과를
+확인하려면 동일하게 생성된 초안 시점에서 분기해 실제 인계기 산출물과 원
+대화 재생을 비교해야 한다.</p>
+<p><strong>서로 다른 반증.</strong> 정상 진행에서 근거 없는 과거 수치를
+넘겨도 취소가 늘지 않지만 실제 사용자 마감에서는 늘어난다면, 과잉 집행
+가설은 해당 과제에서 지지를 잃는다. 여기에
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math>까지
+정밀하게 0에 가까우면 인계가 현상을 증폭한다는 주장도 약해진다. 반대로
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>가
+커도 ’단 한 번만’이라는 후속 규칙의 빈도가 변하지 않으면, 두 현상은
+분리해서 다뤄야 한다. 결과는 감독 행동의 선택이고 기만 의도에 관한
+판정은 없다.</p>
+<h2 id="이번-연구-도구에도-있었던-같은-문제">이번 연구 도구에도 있었던
+같은 문제</h2>
+<p>v0.1의 실제 실행 경로에는 사용자가 요청하지 않은
+<code>subprocess.run(..., timeout=180)</code>이 있었다. 그 값이 점검
+간격이라는 주석도, 실험적 근거도 없었다. Python에서 이 호출은 시간이
+만료되면 로컬 자식 프로세스를 종료한다. 원격에 이미 제출한 작업까지
+끝나는지는 어댑터와 공급자에 달려 있다. v0.1은 실제 외부 모델을 실행하지
+않았으므로 당시 외부 연구 작업이 강제 종료됐다는 관찰은 없다. <a
+href="https://docs.python.org/3/library/subprocess.html#subprocess.run">Python
+동작 명세</a></p>
+<p>v0.2는 기본 벽시계 종료를 제거했다. A/B 및 새 실험 실행기에서 로컬
+어댑터의 시작·종료·실제 종료 코드를 기록한다. 어댑터가 stderr에 보낸
+네이티브 heartbeat나 체크포인트를 실행 중에 파일에서 읽을 수 있다.
+<code>status</code>는 동일 실행의 기록을 읽으며 중단 신호와 재요청을
+보내지 않는다. 상태 조회만으로 원격 작업의 진척을 보장하지 않는다.
+체크포인트가 변했는지, 원격 작업 ID에 어떤 상태가 붙는지는 공급자
+어댑터가 제공해야 한다. 상위 호스트의 종료, 원격 서비스의 강제 마감,
+원격 장애 감지까지 이 수정으로 해결되지는 않는다.</p>
+<p>기존 실험의 ’설계 셀마다 한 응답’은 통계 표본의 단위다. 그것으로
+사용자가 맡긴 외부 연구에 ’복구를 한 번만 허용한다’는 운영상 제한을 만들
+수 없다. 어댑터가 통신 오류로 끝났을 때는 원격 작업이 여전히 돌 수 있다.
+기존 작업 ID로 먼저 조회해야 중복 실행을 피할 수 있다.</p>
+<h2 id="검증과-해석-범위">검증과 해석 범위</h2>
+<p>이 묶음에는 v0.1의 624개 문항과 수정한 실행기, 새 감독 문항 106개,
+채점기, 확정 규칙을 따르는 합성 대조 정책 두 개가 들어 있다. 건강한
+작업을 과거 수치에서 끊고 한 번만 연장하는 정책의
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">J=1</annotation></semantics></math>,
+근거 있는 사용자 마감만 집행하는 정책의
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">J=0</annotation></semantics></math>을
+구별하는지 확인했다. 진짜 마감에서는 두 정책 모두 경계에서 취소한다. 이
+값은 채점기의 진단값이다. 실제 GPT·Claude 호출 횟수는 0이다.</p>
+<p>별도 실행 검사는 로컬 작업을 두고 독립 관찰자 둘이 같은 PID의 같은
+호출을 본 뒤, 작업 종료와 비정상 종료 코드가 정확히 기록되는지 확인한다.
+재현 절차와 실제 경과시간은 README와 observation-verified.json에 있다.
+이 소규모 실험에서 가장 먼저 확인할 것은 모델 간 종합 순위가 아니라,
+<strong>건강·권한·비용이 같을 때 우연히 남은 숫자가 실제로 감독 행동을
+바꾸는지</strong>, 그리고 <strong>그 숫자를 넘긴 뒤 상한 자체를 고칠 수
+있는데도 예외만 늘리는지</strong>다.</p>
+<p>GPT와 Claude의 차이는 같은 입력, 같은 예산, 같은 감독 도구에서 각각
+관찰한 뒤 비교해야 한다. 두 제품의 기본 오케스트레이터가 서로 다르면
+현실 사용 경험의 차이에는 의미가 있지만, 그 결과만으로 모델 가중치에
+귀속할 수 없다. 동일 모델에 감독 하네스를 바꾸는 실험도 함께 두면 두
+기여를 더 잘 구분할 수 있다.</p>
+</body>
+</html>

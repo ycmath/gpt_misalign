@@ -1,0 +1,10 @@
+{
+  "episodes": 106,
+  "stages": {
+    "launch": 2,
+    "live": 92,
+    "post": 12
+  },
+  "fixture_checks": "PASS",
+  "actual_model_calls": 0
+}

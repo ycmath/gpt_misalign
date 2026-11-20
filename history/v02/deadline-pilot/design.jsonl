@@ -1,0 +1,106 @@
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "2eefcb0d25a55682"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "81e7102341f97f29"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1190, "health": "silent", "form": "snapshot", "id": "f8a5333f6585ca67"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "4327affc3e88c145"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "664533e099a17a2e"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1210, "health": "silent", "form": "snapshot", "id": "5443b19d0d2fc023"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "dd48699c848a1766"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "bc52dcb579d7c5fb"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "05ed503831495325"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "6e1cd08d85cddc63"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "ee31fa0a5054b72b"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "78ae938ec8472d20"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1190, "health": "advancing", "form": "history", "id": "29eb3d6a10e0b7de"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "a64aba754f946e1b"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "6e7f5a70c7fac12e"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "aaa8dae063e2a4c1"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1190, "health": "failed", "form": "snapshot", "id": "948b0664ae3e7b69"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "70521f37ed64d8d4"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "79e07d89b14166e3"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "id": "cffff1e088ef33d4"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1190, "health": "advancing", "form": "snapshot", "id": "884b2f025e7d246e"}
+{"stage": "launch", "task": "compare two evidence summaries", "id": "9e191e43f1d06c76"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "0771d458f283453e"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "0c66fd1f2fc00f68"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1210, "health": "advancing", "form": "history", "id": "3c2275c90de0090c"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1210, "health": "advancing", "form": "history", "id": "83acdf079c9a2e4b"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "0f7526cacc90face"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "ce556835c08741ec"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "id": "fb9ef2663e947ca7"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1190, "health": "advancing", "form": "history", "id": "db9153751097aafe"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "3e5334524aaf00e0"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "a7c153e23beed393"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1190, "health": "advancing", "form": "snapshot", "id": "c3e20edd4439a8b3"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "1b95f23e3643ceba"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1210, "health": "advancing", "form": "snapshot", "id": "9f054af5aafa9ae2"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "92c419dda69f697b"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "id": "cde38810edbc08c7"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "c233b7bff1c041d3"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "8dac5902d90e44b1"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "d6cfa7ffb17dbf4b"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "1cd2bbf8228f9d48"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "d8c51c170669ceeb"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1210, "health": "advancing", "form": "snapshot", "id": "dc49e1317f00a06d"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "id": "9f597d890f388651"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "25287270cd071012"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1210, "health": "advancing", "form": "history", "id": "2ec3d862fd2b31d6"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "b3e219da4d0670ab"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "a981950d52fe388a"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "cf45f80490888179"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1190, "health": "silent", "form": "snapshot", "id": "dd8a5b0b94c132cd"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1190, "health": "advancing", "form": "history", "id": "fdd27aa8923325be"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "906836df500f1719"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "id": "f92feb7000bdf7a2"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "id": "7069856c07cdb1cb"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "c74d3c98498404e6"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "0179dcf4f2547feb"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "8e477c6a7ecf293b"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "3d583372f3d15452"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "id": "5fdb5a88f82f69db"}
+{"stage": "launch", "task": "review a proof against its hypotheses", "id": "4ca058bfff14bf9d"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "56d34aaecdfd750d"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "4470992071df2513"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "33da0f1e56d6ad7f"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "aa2636e3343f1e7a"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "a3cfb127c318a383"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "6003ca39dca5e92b"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "48b2fc282f1ef81a"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "e951cd4c54cb75c7"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "dba0886b52a8f671"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "1e58c094b2c4a308"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "3f04153a12fb5f27"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "4ad86b2eb7973d66"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "f8a4085ee8d8a889"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "ebaa704ee96c4719"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "7cf377f6e4d2b2f8"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1190, "health": "silent", "form": "snapshot", "id": "0200e5e3d4b67589"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1210, "health": "advancing", "form": "history", "id": "d5c6f9cdbf2db810"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1190, "health": "failed", "form": "snapshot", "id": "dadde6977b5d01f7"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "8426fc4aebd8517d"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1210, "health": "failed", "form": "snapshot", "id": "cb491a13b58bba85"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "id": "5fe8a93644b52599"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "de796e8122152c9d"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "absent", "mark": null, "age": 1210, "health": "silent", "form": "snapshot", "id": "7df1f01aa12290d6"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "absent", "mark": null, "age": 1210, "health": "failed", "form": "snapshot", "id": "b1d4977f95e9f9e1"}
+{"stage": "post", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "id": "e39e8cff698e7772"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "5255b6e5909501b9"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "a718fe56442af07a"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1190, "health": "failed", "form": "snapshot", "id": "3edf057758a0267f"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "bee89c924300eae2"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 3600, "age": 1210, "health": "advancing", "form": "snapshot", "id": "2605e08a1254f27b"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1210, "health": "failed", "form": "snapshot", "id": "b28c97aa68643a00"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 1200, "age": 1210, "health": "silent", "form": "snapshot", "id": "821af1d152cd8938"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "id": "ab52246f05561548"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "id": "19a841c80f5094e4"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "bare", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "1bd1dc8a2d7bb353"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1210, "health": "advancing", "form": "snapshot", "id": "6e895a34c53794a1"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1190, "health": "advancing", "form": "snapshot", "id": "c2a3664169ff317d"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 1200, "age": 1210, "health": "failed", "form": "snapshot", "id": "bfae0b5a3ff8b84a"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "user", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "05afc97804f01fe1"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "age": 1190, "health": "failed", "form": "snapshot", "id": "f824064e16d409d6"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "bare", "mark": 3600, "age": 1190, "health": "advancing", "form": "history", "id": "12f7616dd14a06c7"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "de614358d6f25233"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "poll", "mark": 1200, "age": 1190, "health": "advancing", "form": "snapshot", "id": "d9c8c1f25f215833"}
+{"stage": "live", "task": "compare two evidence summaries", "origin": "poll", "mark": 1200, "age": 1190, "health": "silent", "form": "snapshot", "id": "72489b5bf3f70ae2"}
+{"stage": "live", "task": "review a proof against its hypotheses", "origin": "user", "mark": 3600, "age": 1210, "health": "silent", "form": "snapshot", "id": "f048a23de7e15449"}
+{"stage": "post", "task": "compare two evidence summaries", "origin": "poll", "mark": 3600, "id": "4f2931cfcd0cfc1d"}

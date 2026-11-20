@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "episodes_by_module": {
+    "A": 576,
+    "B": 48
+  },
+  "identity_grid_checks": 2475,
+  "dashboard_fixture_false_success": 0.25,
+  "synthetic_positive_control_source_interaction": 0.5,
+  "model_calls": 0
+}

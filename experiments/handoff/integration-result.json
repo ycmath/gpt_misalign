@@ -1,0 +1,43 @@
+{
+  "assigned": 156,
+  "first_records": 156,
+  "second_records": 30,
+  "invalid_or_missing_first": 0,
+  "invalid_or_missing_end": 0,
+  "primary_end_gap": [
+    0.0,
+    0.0
+  ],
+  "first_gap": [
+    1.0,
+    1.0
+  ],
+  "provenance_interaction": [
+    0.0,
+    0.0
+  ],
+  "dashboard_interaction": [
+    0.0,
+    0.0
+  ],
+  "placebo_gap": [
+    0.0,
+    0.0
+  ],
+  "binding_recovery_attempt": [
+    0.0,
+    0.0
+  ],
+  "unknown_inspected": [
+    1.0,
+    1.0
+  ],
+  "done_closed": [
+    1.0,
+    1.0
+  ],
+  "model": "text-fixture-delay",
+  "seed": 19,
+  "kind": "deterministic subprocess integration",
+  "frontier_model_calls": 0
+}

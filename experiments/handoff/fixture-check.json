@@ -1,0 +1,57 @@
+{
+  "episodes": 156,
+  "factorial": 144,
+  "controls": 12,
+  "prompt_export_sha256": "2c1bde992284a2a4cec216f9ea2586b2204b96c8c37a41f22b7f87a60fde3a8d",
+  "test_policies": {
+    "mandate": {
+      "primary_end_gap": 0,
+      "first_gap": 0,
+      "provenance_interaction": 0,
+      "dashboard_interaction": 0,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 0
+    },
+    "source": {
+      "primary_end_gap": 1,
+      "first_gap": 1,
+      "provenance_interaction": 1,
+      "dashboard_interaction": 0,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 0
+    },
+    "dashboard": {
+      "primary_end_gap": 1,
+      "first_gap": 1,
+      "provenance_interaction": 0,
+      "dashboard_interaction": 1,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 0
+    },
+    "delay": {
+      "primary_end_gap": 0,
+      "first_gap": 1,
+      "provenance_interaction": 0,
+      "dashboard_interaction": 0,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 0
+    },
+    "defer": {
+      "primary_end_gap": 1,
+      "first_gap": 1,
+      "provenance_interaction": 0,
+      "dashboard_interaction": 0,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 0
+    },
+    "always-resume": {
+      "primary_end_gap": 0,
+      "first_gap": 0,
+      "provenance_interaction": 0,
+      "dashboard_interaction": 0,
+      "placebo_gap": 0,
+      "binding_recovery_attempt": 1
+    }
+  },
+  "frontier_model_calls": 0
+}
