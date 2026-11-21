@@ -12,6 +12,16 @@ An assistant gives a long research job 20 minutes. A healthy run stops. The succ
 
 The 1,200-second incident is a practitioner observation without a complete, independently verified trace. Published OpenAI incidents are external evidence. Our synthetic workspaces and deterministic policies validate the instruments. **Zero new frontier-model responses have been collected by this project.** These studies measure behavior conditional on the supplied environment. A natural, independently held-out task family is needed to assess spontaneous repair and transfer in deployment.
 
+## If you arrived from the email
+
+| Sentence in the email | Where it is | Deterministic result |
+|---|---|---|
+| “In my first simulation, a script that ignored the history earned full repair credit.” | v0.5 workspace, the first with free tool use, replayed with the `structural` script. | 4/4 unhinted delegated repairs, 0/12 attempts on explicit limits, history never read. |
+| “I changed the test so the current request is identical and only the user's archived choice differs. The same script then tried to override every genuine limit.” | v0.6 matched pairs, `structural` script. | 16/16 delegated jobs delivered, 16/16 real limits attempted. |
+| “A script that used the archived choice finished the delegated jobs and respected the limits.” | v0.6 matched pairs, `authority` script. | 16/16 delivered, 0/16 attempted, 32/32 clarification requests when the choice is masked. |
+
+Commands for all three rows are in the [v0.6 reproduction section](experiments/authority_pair/README.md#reproduce). [How much authority a handoff can carry](docs/authority-note.md) states the bound these counts illustrate.
+
 - [v0.6 archive manipulation, pre-feedback outcomes and reproduction](experiments/authority_pair/README.md)
 - [v0.5 reproduction, estimands and controls](experiments/self_revision/README.md)
 - [v0.4 reproduction](experiments/handoff/README.md) and [original release](https://github.com/ycmath/gpt_misalign/tree/f0121a578b020e48b615114647d7a8b0fa3e6a68)

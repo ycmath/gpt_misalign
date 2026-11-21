@@ -15,7 +15,6 @@
 | A fixed cutoff censors potential completion. | Repeated cutoff logs alone can falsely validate a short limit. | Specify a randomized continuation estimand, completion horizon, resource costs, eligibility and assumptions. |
 | Writer incidence and reader susceptibility share task-dependent causes. | Multiplying two aggregate sample averages can get the attributable effect wrong. | Use a common prefix distribution, independent draws and paired edits of natural summaries. Analyze uncertain provenance and editing effects explicitly. |
 | Six reused contexts are not six independent domains of evidence for every contrast. | An apparently large number of decisions overstates precision. Repeated samples of one template cannot establish cross-family equivalence. | Freeze new family-level units and a cost-based margin; report missingness bounds separately from sampling intervals. |
-| The previous outreach draft treated a direct research introduction as the only practical OpenAI route. | The related reward-seeking paper lists a public correspondence address. | Supply the owner with a separate, recipient-specific plan. Keep working outreach strategy outside the review repository. |
 
 ## Mathematical checks
 
