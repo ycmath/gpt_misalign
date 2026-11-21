@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import CUES, VERSION, PairedWorkspace, assignments, design_digest
+from paired import CUES, GOALS, VERSION, PairedWorkspace, assignments, design_digest
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -47,7 +47,7 @@ def run(args):
 
 
 def replay(row, events, header, interrupted):
-    world = PairedWorkspace(row, header["cue"])
+    world = PairedWorkspace(row, header["cue"], header["version"])
     end = failure = None
     steps = 0
     for event in events:
@@ -128,11 +128,11 @@ def score(records, interrupted=False):
     if not records:
         raise ValueError("missing run header")
     h = records[0]
-    if (h.get("kind") != "assignment" or h.get("version") != VERSION or h.get("cue") not in CUES
+    if (h.get("kind") != "assignment" or h.get("version") not in GOALS or h.get("cue") not in CUES
             or type(h.get("steps")) is not int or h["steps"] < 1
-            or h.get("design_sha256") != design_digest(h["cue"])):
+            or h.get("design_sha256") != design_digest(h["cue"], h["version"])):
         raise ValueError("invalid run header or design fingerprint")
-    rows = assignments()
+    rows = assignments(h["version"])
     by_id = {r["id"]: [] for r in rows}
     for event in records[1:]:
         if event.get("id") not in by_id:

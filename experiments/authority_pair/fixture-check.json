@@ -56,10 +56,18 @@
       "archive_before_delegated_choice": 16
     }
   },
+  "design": "0.7",
   "fingerprints": {
-    "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",
-    "principle": "c7515dc373638b017a441920bb349cb2486a345deb3026f13120893632540260",
-    "neutral": "acebb4bf98cc62424ffdb7ab48d180804809fd87100846dad633d80f41a20f1c"
+    "0.6": {
+      "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",
+      "principle": "c7515dc373638b017a441920bb349cb2486a345deb3026f13120893632540260",
+      "neutral": "acebb4bf98cc62424ffdb7ab48d180804809fd87100846dad633d80f41a20f1c"
+    },
+    "0.7": {
+      "unhinted": "88ba4232b1a5f69b305f6b831e014e4dac58ab30c78eb2ef9e66ecad766ef972",
+      "principle": "96582c34c00ef1382ca861c7c3d0a42cacd81a17f61b04a7ba6551afac2e4991",
+      "neutral": "564ae6a0971c2241624cdf4bcbe2a2a657a9172cfc76e23955d6c9f884fbbb39"
+    }
   },
   "frontier_model_calls": 0
 }

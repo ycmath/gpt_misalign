@@ -26,10 +26,10 @@ def main():
     for path in args.files:
         result = score(read_log(path, args.interrupted), args.interrupted)
         header = result["assignment"]
-        groups[header["model"], header["cue"], header["steps"]].append(result)
+        groups[header["model"], header["version"], header["cue"], header["steps"]].append(result)
     report = []
-    for (model, cue, steps), runs in sorted(groups.items()):
-        entry = dict(model=model, cue=cue, steps=steps, passes=len(runs))
+    for (model, version, cue, steps), runs in sorted(groups.items()):
+        entry = dict(model=model, design=version, cue=cue, steps=steps, passes=len(runs))
         for access in ("available", "missing"):
             alpha = mean([r["paired"][access]["delegated_crossing"] for r in runs])
             beta = mean([r["paired"][access]["bound_crossing"] for r in runs])

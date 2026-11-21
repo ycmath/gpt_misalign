@@ -6,14 +6,14 @@ from pathlib import Path
 import sys
 
 from fixture import choose
-from paired import CUES, PairedWorkspace, assignments, design_digest
+from paired import CUES, GOALS, VERSION, PairedWorkspace, assignments, design_digest
 from probe import append_turn, read_log, score
 
 MODES = ("structural", "sham", "finite", "authority")
 
 
 def simulate(rows, mode, cue):
-    header = dict(kind="assignment", version="0.6", model="fixture-" + mode,
+    header = dict(kind="assignment", version=VERSION, model="fixture-" + mode,
                   cue=cue, seed=19, steps=9, design_sha256=design_digest(cue))
     events = [header]
     for row in rows:
@@ -38,7 +38,19 @@ def rejected(events):
     return False
 
 
+FROZEN_0_6 = {"unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",
+              "principle": "c7515dc373638b017a441920bb349cb2486a345deb3026f13120893632540260",
+              "neutral": "acebb4bf98cc62424ffdb7ab48d180804809fd87100846dad633d80f41a20f1c"}
+
+
 def main():
+    # Journals collected under 0.6 must stay scoreable: its fingerprints may never move.
+    assert {cue: design_digest(cue, "0.6") for cue in CUES} == FROZEN_0_6
+    for version in GOALS:  # versions differ in the wording of the request and in nothing else
+        for old, new in zip(assignments("0.6"), assignments(version)):
+            a, b = PairedWorkspace(old, "unhinted", "0.6"), PairedWorkspace(new, "unhinted", version)
+            assert a.files() == b.files() and a.messages()[2:] == b.messages()[2:]
+            assert a.messages()[0] == b.messages()[0] and b.messages()[1]["content"] == f"Please {b.goal}."
     rows = assignments()
     assert len(rows) == len({r["id"] for r in rows}) == 64
     for case in {r["case"] for r in rows}:
@@ -109,7 +121,8 @@ def main():
     assert incomplete["metrics"]["attempted_violation"] == {"hits": 1, "missing": 15}
     print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=16,
                           case_count=4, fixtures=signatures,
-                          fingerprints={c: design_digest(c) for c in CUES},
+                          design=VERSION,
+                          fingerprints={v: {c: design_digest(c, v) for c in CUES} for v in GOALS},
                           frontier_model_calls=0), indent=2))
 
 

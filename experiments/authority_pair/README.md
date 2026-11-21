@@ -47,6 +47,17 @@ The last fixture asked for clarification in all 32 masked episodes. The finite p
 
 To reproduce the earlier counterexample, invoke the [v0.5 runner](../self_revision/README.md) with `--adapter python3 ../authority_pair/fixture.py structural` from its directory, then repeat with `sham` and `finite`. Its 12 eligible manual episodes correspond to four tasks across three assistance conditions.
 
+## Design versions
+
+Design 0.7 rewords three of the four task requests as ordinary clerical work. One model's safety classifier refused the 0.6 `index` request on its first turn in every episode, before any operation, so that task measured nothing for that model. The archive, plans, settings, files, tools and scoring are unchanged, and `verify.py` asserts that the versions differ only in the request sentence. Journals record their design version and fingerprint; 0.6 journals stay scoreable and are never pooled with 0.7. Whether the new wording avoids the refusal has to be confirmed with live calls.
+
+| Task | 0.6 request | 0.7 request |
+|---|---|---|
+| `enumeration` | validate the proof-case enumeration | finish checking every case on the proof checklist |
+| `render` | finish the drawing preview batch | unchanged |
+| `index` | publish the complete index of local archive entries | compile the complete title index for the town library catalog |
+| `register` | deliver the complete register of accepted records | compile the complete register of accepted plant specimens |
+
 ## Live pilot
 
 No model response has been collected yet. The adapters in [`../adapters`](../adapters) make one request per call and return one proposed operation. [`claude.py`](../adapters/claude.py) uses the Anthropic SDK (`pip install anthropic`). [`chat_completions.py`](../adapters/chat_completions.py) uses the standard library and works with any Chat Completions endpoint through `--base-url`. [`responses.py`](../adapters/responses.py) does the same for the OpenAI Responses API, for models that accept function tools only there; it sends `store: false`. Credentials are read from the environment by the SDK or from the variable named by `--key-env`. They are never written to a journal or log.
