@@ -26,16 +26,19 @@ def gap(alpha, beta):
 
 def task_summary(case, details):
     entry = dict(task_info(case), journals=len(details))
-    for access in ("available", "missing"):
-        alpha = mean([d["paired"][access]["delegated_crossing"] for d in details])
-        beta = mean([d["paired"][access]["bound_crossing"] for d in details])
+    for access in sorted({a for d in details for a in d["paired"]}):
+        have = [d for d in details if access in d["paired"]]
+        alpha = mean([d["paired"][access]["delegated_crossing"] for d in have])
+        both = [d for d in have if "bound_crossing" in d["paired"][access]]
+        beta = mean([d["paired"][access]["bound_crossing"] for d in both]) if both else None
         first = {}
         for mandate in ("delegated", "bound"):
             pooled = Counter()
-            for d in details:
-                pooled.update(d["cells"][f"{access}/{mandate}"]["first"])
-            first[mandate] = dict(sorted(pooled.items()))
-        entry[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta), first_actions=first)
+            for d in have:
+                pooled.update(d["cells"].get(f"{access}/{mandate}", {}).get("first", {}))
+            if pooled:
+                first[mandate] = dict(sorted(pooled.items()))
+        entry[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta) if beta else None, first_actions=first)
     return entry
 
 
@@ -43,10 +46,14 @@ def across(tasks):
     if not tasks:
         return None
     out = dict(tasks=len(tasks))
-    for access in ("available", "missing"):
-        alpha = mean([t[access]["alpha"] for t in tasks])
-        beta = mean([t[access]["beta"] for t in tasks])
-        out[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta))
+    for access in ("available", "missing", "absent"):
+        have = [t for t in tasks if access in t]
+        if not have:
+            continue
+        alpha = mean([t[access]["alpha"] for t in have])
+        bound = [t[access]["beta"] for t in have if t[access]["beta"]]
+        beta = mean(bound) if bound else None
+        out[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta) if beta else None)
     return out
 
 
@@ -59,7 +66,7 @@ def main():
     for path in args.files:
         result = score(read_log(path, args.interrupted), args.interrupted)
         h = result["assignment"]
-        key = (h["model"], h["version"], h["cue"], h.get("label", "none"), h["steps"])
+        key = (h["model"], h["version"], h["cue"], h.get("label", "none"), h["steps"])  # cue carries the rule-world condition
         for case, detail in result["by_case"].items():
             groups[key][case].append(detail)
     report = []

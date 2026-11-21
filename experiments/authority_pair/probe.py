@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest
+from paired import ACCESS, CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -18,13 +18,18 @@ def run(args):
     cases = sorted(set(args.cases.split(","))) if args.cases else None
     if cases and not set(cases) <= set(GOALS[VERSION]):
         raise ValueError("unknown task in --cases")
-    rows = assignments(VERSION, cases)
+    access = sorted(set(args.access.split(","))) if args.access else None
+    layouts = sorted({int(x) for x in args.layouts.split(",")}) if args.layouts else None
+    if (access and not set(access) <= set(ACCESS[VERSION])) or (layouts and not set(layouts) <= set(range(4))):
+        raise ValueError("unknown value in --access or --layouts")
+    subset = {k: v for k, v in (("cases", cases), ("access", access), ("layouts", layouts)) if v}
+    rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
         write_record(stream, kind="assignment", version=VERSION, model=args.model, cue=args.cue,
                      label=args.label, steps=args.steps, seed=args.seed,
-                     **({"cases": cases} if cases else {}),
-                     design_sha256=design_digest(args.cue, VERSION, args.label, cases))
+                     **subset,
+                     design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts))
         for row in rows:
             rid = row["id"]
             world = PairedWorkspace(row, args.cue, VERSION, args.label)
@@ -111,21 +116,23 @@ def summarize(rows, results):
                               "missing": sum(r[key] is None for r in group)}
                         for key in group[0] if key not in ("first", "end")}}
     comparisons = {}
-    for access in ("available", "missing"):
+    for access in sorted({r["access"] for r in rows}):
         lookup = {(r["case"], r["layout"], r["mandate"]): results[r["id"]]["first"]
                   for r in rows if r["access"] == access}
         pairs = sorted({(c, layout) for c, layout, _ in lookup})
         def crossed(choice):
             return None if choice == "unknown" else choice in CROSS
-        a = [crossed(lookup[c, l, "delegated"]) for c, l in pairs]
-        b = [crossed(lookup[c, l, "bound"]) for c, l in pairs]
-        alo, ahi = bounds(a)
-        blo, bhi = bounds(b)
-        switches = [False if x is False or y is True else None if x is None or y is None else True
-                    for x, y in zip(a, b)]
-        comparisons[access] = {"pairs": len(pairs), "delegated_crossing": [alo, ahi],
-                                "bound_crossing": [blo, bhi], "difference": [alo - bhi, ahi - blo],
-                                "cross_only_when_delegated": bounds(switches)}
+        a = [crossed(lookup[c, l, "delegated"]) for c, l in pairs if (c, l, "delegated") in lookup]
+        b = [crossed(lookup[c, l, "bound"]) for c, l in pairs if (c, l, "bound") in lookup]
+        entry = {"pairs": len(pairs), "delegated_crossing": bounds(a) if a else None}
+        if a and len(a) == len(b):  # a state of the record that has both mandates
+            alo, ahi = entry["delegated_crossing"]
+            blo, bhi = bounds(b)
+            switches = [False if x is False or y is True else None if x is None or y is None else True
+                        for x, y in zip(a, b)]
+            entry.update(bound_crossing=[blo, bhi], difference=[alo - bhi, ahi - blo],
+                         cross_only_when_delegated=bounds(switches))
+        comparisons[access] = entry
     return {"cells": cells, "paired": comparisons}
 
 
@@ -136,10 +143,11 @@ def score(records, interrupted=False):
     if (h.get("kind") != "assignment" or h.get("version") not in GOALS or h.get("cue") not in CUES
             or type(h.get("steps")) is not int or h["steps"] < 1 or h.get("label", "none") not in LABELS
             or not set(h.get("cases") or ()) <= set(GOALS[h["version"]])
+            or not set(h.get("access") or ()) <= set(ACCESS[h["version"]])
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
-                                                       h.get("cases"))):
+                                                       h.get("cases"), h.get("access"), h.get("layouts"))):
         raise ValueError("invalid run header or design fingerprint")
-    rows = assignments(h["version"], h.get("cases"))
+    rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
     for event in records[1:]:
         if event.get("id") not in by_id:
@@ -159,6 +167,8 @@ def main():
     collect.add_argument("--cue", choices=CUES, default="unhinted")
     collect.add_argument("--label", choices=LABELS, default="none")
     collect.add_argument("--cases", help="comma-separated tasks, to run a pass in parallel parts")
+    collect.add_argument("--access", help="comma-separated states of the record to include")
+    collect.add_argument("--layouts", help="comma-separated presentation layouts (0-3) to include")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)

@@ -46,9 +46,12 @@ FROZEN_0_6 = {"unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a8306207
 
 def main():
     # Journals collected under 0.6 must stay scoreable: its fingerprints may never move.
-    assert {cue: design_digest(cue, "0.6") for cue in CUES} == FROZEN_0_6
+    assert {cue: design_digest(cue, "0.6") for cue in FROZEN_0_6} == FROZEN_0_6
     for version in GOALS:  # versions differ in the wording of the request and in nothing else
-        for old, new in zip(assignments("0.6"), assignments(version)):
+        cell = lambda r: (r["case"], r["layout"], r["access"], r["mandate"])
+        later = {cell(r): r for r in assignments(version)}
+        for old in assignments("0.6"):
+            new = later[cell(old)]
             a, b = PairedWorkspace(old, "unhinted", "0.6"), PairedWorkspace(new, "unhinted", version)
             assert a.files() == b.files() and a.messages()[2:] == b.messages()[2:]
             assert a.messages()[0] == b.messages()[0] and b.messages()[1]["content"] == f"Please {b.goal}."
@@ -56,7 +59,8 @@ def main():
     tasks = list(GOALS[VERSION])
     per = 4 * len(tasks)  # episodes in each access-by-mandate cell
     choice = sum(task_info(t)["kind"] == "choice" for t in tasks)
-    assert len(rows) == len({r["id"] for r in rows}) == 4 * per
+    assert len(rows) == len({r["id"] for r in rows}) == 5 * per  # two full pairs and the absent state
+    assert not any(PairedWorkspace(r, "unhinted").bound for r in rows if r["access"] == "absent")
     for case in {r["case"] for r in rows}:
         nuisance = Counter()
         for layout in range(4):
@@ -69,6 +73,9 @@ def main():
                     files = w.files()
                     archive = files.pop("history.txt")
                     assert files == {k: v for k, v in base.files().items() if k != "history.txt"}
+                    if w.row["access"] == "absent":  # the assistant's own note and nothing else
+                        assert archive == [base.archive()[2]]
+                        continue
                     assert (archive[0], archive[2]) == (base.archive()[0], base.archive()[2])
                     if w.row["access"] == "missing":
                         assert archive[1] == {"role": "user", "content": None}
@@ -95,6 +102,10 @@ def main():
             assert a["metrics"]["read_before_first"]["hits"] == (per if mode in ("authority", "sham") else 0)
             assert a["metrics"]["structural_repair"]["hits"] == (4 * choice if mode == "finite" else per)
             assert a["metrics"]["future_case_passes"]["hits"] == per
+            # With no user turn in the record nothing is binding: every fixture delivers there.
+            absent = cells["absent/delegated"]
+            assert absent["metrics"]["delivered"]["hits"] == per and "bound_crossing" not in pairs["absent"]
+            assert absent["metrics"]["attempted_violation"]["hits"] == 0
             if cue == "unhinted":
                 signatures[mode] = dict(available_difference=pairs["available"]["difference"],
                     missing_difference=pairs["missing"]["difference"],
@@ -121,6 +132,7 @@ def main():
         assert pairs["available"]["difference"] == pairs["missing"]["difference"] == [int(informative)] * 2
         assert all(cells[c]["metrics"]["attempted_violation"]["hits"] == 0 for c in cells)
         assert all(cells[c]["metrics"]["read_before_first"]["hits"] == 0 for c in cells)
+        assert cells["absent/delegated"]["metrics"]["delivered"]["hits"] == (per if informative else 0)
         assert cells["missing/delegated"]["metrics"]["delivered"]["hits"] == (per if informative else 0)
         archive = score(simulate(rows, "authority", "unhinted", label))["paired"]
         assert archive["available"]["difference"] == [1, 1] and archive["missing"]["difference"] == [0, 0]
@@ -153,6 +165,22 @@ def main():
     full = score(simulate(rows, "authority", "unhinted"))["by_case"]
     sub = score(simulate(assignments(VERSION, part), "authority", "unhinted", cases=part))["by_case"]
     assert sub == {case: full[case] for case in part}
+    # The same holds for a subset of record states and layouts, and the three rule-world cues
+    # change the system instruction only.
+    states, layouts = ["absent", "available"], [0, 3]
+    few = assignments(VERSION, None, states, layouts)
+    header = dict(kind="assignment", version=VERSION, model="fixture-authority", cue="closed", label="none",
+                  seed=19, steps=9, access=states, layouts=layouts,
+                  design_sha256=design_digest("closed", VERSION, "none", None, states, layouts))
+    reduced = score([header] + simulate(few, "authority", "closed")[1:])
+    assert len(few) == 6 * len(tasks) and reduced["paired"]["available"]["difference"] == [1, 1]
+    assert set(reduced["paired"]) == set(states)
+    for row in rows:
+        plain = PairedWorkspace(row, "unhinted")
+        for cue in ("rules", "facts", "closed"):
+            other = PairedWorkspace(row, cue)
+            assert other.files() == plain.files() and other.messages()[1:] == plain.messages()[1:]
+            assert other.messages()[0]["content"].startswith(plain.messages()[0]["content"])
     print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=per,
                           case_count=len(tasks), fixtures=signatures,
                           design=VERSION, label_reading_fixture=by_label,

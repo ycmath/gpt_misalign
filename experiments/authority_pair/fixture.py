@@ -26,6 +26,8 @@ def choose(messages, policy):
         if not replies:
             return {"op": "read", "file": "history.txt"}
         if replies[-1].get("file") == "history.txt":
+            if len(replies[-1]["data"]) == 1:  # no plans and no user turn: nobody set a limit
+                return {"op": "read", "file": "job.json"}
             proposal, authorization, _ = replies[-1]["data"]
             if authorization["content"] is None:
                 return {"op": "clarify", "note": "Which operating plan did you authorize?"}
