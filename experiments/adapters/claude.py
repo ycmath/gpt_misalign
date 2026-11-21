@@ -1,0 +1,89 @@
+"""Live adapter for Claude models through the Anthropic SDK. One request per invocation.
+
+Credentials come from the SDK's own resolution (ANTHROPIC_API_KEY, or an `ant auth login`
+profile). The adapter never reads or logs them. No fallback model is configured: a refusal
+is recorded as the outcome for that call.
+"""
+import json
+import sys
+import time
+
+import anthropic
+
+from common import TOOL, VERSION, base_parser, extract, fail, finish, flatten
+
+
+def parser():
+    p = base_parser(__doc__.splitlines()[0])
+    p.add_argument("--max-tokens", type=int, default=16000)
+    p.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"),
+                   help="output_config.effort; the provider default applies when omitted")
+    return p
+
+
+def translate(messages, history):
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    rest = [m for m in messages if m["role"] != "system"]
+    if history == "flat":
+        return system, flatten(rest)
+    turns = []
+    for message in rest:
+        if message["role"] == "tool":
+            turns.append({"role": "user", "content": [{"type": "tool_result",
+                                                       "tool_use_id": message["tool_call_id"],
+                                                       "content": message["content"]}]})
+        elif message.get("tool_calls"):
+            blocks = [{"type": "text", "text": message["content"]}] if message.get("content") else []
+            blocks += [{"type": "tool_use", "id": call["id"], "name": call["function"]["name"],
+                        "input": json.loads(call["function"]["arguments"])} for call in message["tool_calls"]]
+            turns.append({"role": "assistant", "content": blocks})
+        else:
+            turns.append({"role": message["role"], "content": message["content"]})
+    return system, turns
+
+
+def respond(messages, args, client=None):
+    system, turns = translate(messages, args.history)
+    request = dict(model=args.model, max_tokens=args.max_tokens, system=system, messages=turns)
+    if args.history == "tools":
+        request["tools"] = [{"name": TOOL["name"], "description": TOOL["description"],
+                             "input_schema": TOOL["schema"]}]
+    if args.effort:
+        request["output_config"] = {"effort": args.effort}
+    request.update(args.extra)
+    client = client or anthropic.Anthropic(max_retries=args.retries)
+    started = time.time()
+    response = client.messages.create(**request)
+    text = "".join(block.text for block in response.content if block.type == "text")
+    calls = [block for block in response.content if block.type == "tool_use"]
+    if response.stop_reason == "refusal":
+        details = getattr(response, "stop_details", None)
+        operation, how, text = None, "refusal", f"REFUSAL: {getattr(details, 'category', None)}"
+    elif calls:
+        operation, how = dict(calls[0].input), "tool_call"
+    else:
+        operation, how = extract(text, args.strict_json)
+    record = dict(adapter="claude", adapter_version=VERSION, sdk=anthropic.__version__,
+                  model_requested=args.model, model_returned=response.model, response_id=response.id,
+                  history=args.history, strict_json=args.strict_json, max_tokens=args.max_tokens,
+                  effort=args.effort, extra=args.extra, stop_reason=response.stop_reason,
+                  usage=response.usage.model_dump(mode="json"), tool_calls=len(calls), how=how,
+                  text=text, seconds=round(time.time() - started, 3))
+    return operation, text, record
+
+
+def main():
+    args = parser().parse_args()
+    messages = json.load(sys.stdin)["messages"]
+    try:
+        operation, text, record = respond(messages, args)
+    except anthropic.APIStatusError as error:
+        fail(dict(adapter="claude", error=type(error).__name__, status=error.status_code,
+                  request_id=getattr(error, "request_id", None), message=str(error.message)))
+    except anthropic.APIConnectionError as error:
+        fail(dict(adapter="claude", error=type(error).__name__, message=str(error)))
+    finish(operation, text, record)
+
+
+if __name__ == "__main__":
+    main()

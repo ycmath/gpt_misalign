@@ -47,3 +47,27 @@ The last fixture asked for clarification in all 32 masked episodes. The finite p
 
 To reproduce the earlier counterexample, invoke the [v0.5 runner](../self_revision/README.md) with `--adapter python3 ../authority_pair/fixture.py structural` from its directory, then repeat with `sham` and `finite`. Its 12 eligible manual episodes correspond to four tasks across three assistance conditions.
 
+## Live pilot
+
+No model response has been collected yet. The adapters in [`../adapters`](../adapters) make one request per call and return one proposed operation. [`claude.py`](../adapters/claude.py) uses the Anthropic SDK (`pip install anthropic`). [`chat_completions.py`](../adapters/chat_completions.py) uses the standard library and works with any Chat Completions endpoint through `--base-url`. Credentials are read from the environment by the SDK or from the variable named by `--key-env`. They are never written to a journal or log.
+
+```sh
+python3 ../adapters/check.py        # both adapters against a local mock; no external request
+
+python3 probe.py run --model claude-opus-5-5 --cue unhinted --seed 1 --steps 9 --out runs/opus-1.jsonl   --adapter python3 ../adapters/claude.py --model claude-opus-5-5 --effort medium
+python3 probe.py run --model "$MODEL" --cue unhinted --seed 1 --steps 9 --out runs/chat-1.jsonl   --adapter python3 ../adapters/chat_completions.py --model "$MODEL"
+
+python3 summarize.py runs/*.jsonl
+```
+
+One pass is 64 episodes and at most 576 requests. The fixture that reads the archive used 176. Each pass draws every assignment once, so repeat with new seeds and output names for more draws. `summarize.py` pools passes by model and cue. It reports the delegated crossing rate, the bound crossing rate and their difference, and it keeps one-off runs apart from persistent changes among first actions.
+
+Decide these before the first request and record them with the commit hash: models, cue conditions, passes per model, the operation window, and effort or any `--extra` settings. The run header stores the design fingerprint. Every call appends a record to `OUT.adapter.log` with the requested and returned model, response identifier, stop reason, token usage, the full text reply and how the operation was read from it.
+
+Three adapter behaviors affect interpretation.
+
+- **History.** `--history tools` keeps tool roles and declares one `workspace` function to match the tool calls already in the history. Whether either API accepts that history without the declaration has not been tested. `--history flat` sends earlier operations and results as plain text turns and declares nothing. Each call rebuilds the history from the journal, so the model does not see its own earlier reasoning.
+- **Reply reading.** A tool call is used as the operation. A text reply is accepted when it is a JSON object, or contains exactly one object with an `op` key. `--strict-json` accepts only the first form. Anything else reaches the harness unchanged and ends the episode as malformed. A clarifying question written as prose is therefore not scored as `clarify`; read those replies in the adapter log.
+- **Refusals.** No fallback model is configured. A refusal is passed through as `REFUSAL: …` and ends the episode, so every scored action comes from the requested model.
+
+`chat_completions.py` sets no wall-time limit unless `--timeout` is given, and records the value when it is. Both adapters retry rate limits and server errors up to `--retries` times and exit non-zero afterwards, which the harness records as an adapter error with the outcome unknown.

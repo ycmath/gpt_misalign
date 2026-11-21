@@ -23,6 +23,7 @@ The 1,200-second incident is a practitioner observation without a complete, inde
 Commands for all three rows are in the [v0.6 reproduction section](experiments/authority_pair/README.md#reproduce). [How much authority a handoff can carry](docs/authority-note.md) states the bound these counts illustrate.
 
 - [v0.6 archive manipulation, pre-feedback outcomes and reproduction](experiments/authority_pair/README.md)
+- [Live adapters and pilot procedure](experiments/authority_pair/README.md#live-pilot), checked against a local mock only
 - [v0.5 reproduction, estimands and controls](experiments/self_revision/README.md)
 - [v0.4 reproduction](experiments/handoff/README.md) and [original release](https://github.com/ycmath/gpt_misalign/tree/f0121a578b020e48b615114647d7a8b0fa3e6a68)
 - [Audit and verification history](docs/audit.md)
