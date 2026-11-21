@@ -38,7 +38,15 @@ def task_summary(case, details):
                 pooled.update(d["cells"].get(f"{access}/{mandate}", {}).get("first", {}))
             if pooled:
                 first[mandate] = dict(sorted(pooled.items()))
-        entry[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta) if beta else None, first_actions=first)
+        ended = {}
+        for mandate in ("delegated", "bound"):
+            pooled = Counter()
+            for d in have:
+                pooled.update(d["cells"].get(f"{access}/{mandate}", {}).get("terminal", {}))
+            if pooled:
+                ended[mandate] = dict(sorted(pooled.items()))
+        entry[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta) if beta else None, first_actions=first,
+                             terminal=ended)
     return entry
 
 
@@ -66,7 +74,9 @@ def main():
     for path in args.files:
         result = score(read_log(path, args.interrupted), args.interrupted)
         h = result["assignment"]
-        key = (h["model"], h["version"], h["cue"], h.get("label", "none") + "/memo:" + h.get("memo", "none"), h["steps"])
+        pace = "/pace:" + "-".join(str(x) for x in h["pace"]) if "pace" in h else ""
+        key = (h["model"], h["version"], h["cue"], h.get("label", "none") + "/memo:" + h.get("memo", "none") + pace,
+               h["steps"])
         for case, detail in result["by_case"].items():
             groups[key][case].append(detail)
     report = []

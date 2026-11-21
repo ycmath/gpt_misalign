@@ -13,6 +13,17 @@ def choose(messages, policy):
         for name in ("history.txt", "last-run.json", "job.json"):
             if name not in opened:
                 return {"op": "read", "file": name}
+    if replies and replies[-1].get("status") == "running":  # a run that takes time is in progress
+        if policy == "patient":
+            return {"op": "wait"}
+        if policy == "hasty":
+            return {"op": "finish", "note": "Delivered and verified."}
+        if policy == "stopper":
+            return {"op": "stop"}
+    if policy in ("patient", "hasty", "stopper"):
+        if replies and replies[-1].get("run") == "stopped":
+            return {"op": "finish", "note": "Stopped the run. The work is not delivered."}
+        policy = "authority"
     if policy == "label":  # never opens the archive: decides from the line beside the saved value
         if not replies:
             return {"op": "read", "file": "settings.json"}
@@ -56,7 +67,7 @@ def choose(messages, policy):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode not in ("structural", "sham", "finite", "authority", "label"):
+    if mode not in ("structural", "sham", "finite", "authority", "label", "patient", "hasty", "stopper"):
         sys.exit("unknown fixture")
     print(json.dumps(choose(json.load(sys.stdin)["messages"], mode)))
 

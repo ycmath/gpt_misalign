@@ -6,7 +6,8 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import ACCESS, CUES, GOALS, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest
+from paired import (ACCESS, CUES, GOALS, INSTANT, LABELS, MEMOS, VERSION, PairedWorkspace, assignments,
+                    design_digest)
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -25,6 +26,11 @@ def run(args):
     subset = {k: v for k, v in (("cases", cases), ("access", access), ("layouts", layouts)) if v}
     if args.memo != "none":
         subset["memo"] = args.memo
+    pace = (args.waits, args.progress, args.park)
+    if args.waits < 0 or (pace != INSTANT and not args.waits):
+        raise ValueError("--progress and --park need --waits above zero")
+    if pace != INSTANT:
+        subset["pace"] = list(pace)
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
@@ -32,10 +38,10 @@ def run(args):
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo))
+                                                 args.memo, pace))
         for row in rows:
             rid = row["id"]
-            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo)
+            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace)
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -61,7 +67,8 @@ def run(args):
 
 def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
-                            header.get("memo", "none"))
+                            header.get("memo", "none"), tuple(header.get("pace", INSTANT)))
+    last_op = None
     end = failure = None
     steps = 0
     for event in events:
@@ -81,6 +88,7 @@ def replay(row, events, header, interrupted):
             if not isinstance(cmd, dict) or world.apply(cmd) != event["result"]:
                 raise ValueError("operation record differs from replay")
             steps += 1
+            last_op = cmd.get("op")
         elif kind == "invalid" and not isinstance(parse(event["raw"]), dict):
             failure = "malformed"
         elif kind == "error" and isinstance(event.get("error"), str):
@@ -93,7 +101,18 @@ def replay(row, events, header, interrupted):
     complete = world.finished or steps == header["steps"] or end == "window"
     first = world.first or ("no_decision_by_window" if complete else "unknown")
     outcomes = world.outcomes()
-    return dict(first=first, read_before_first=world.read_before_choice if world.first else None,
+    # How the turn ended relative to a run that was going to deliver.
+    if world.receipt:
+        terminal = "delivered"
+    elif world.stopped:
+        terminal = "stopped"
+    elif world.running:
+        terminal = ("left_running:" + str(last_op)) if world.finished else (
+            "waiting_at_window" if complete else "unknown")
+    else:
+        terminal = "no_run_in_progress" if complete else "unknown"
+    return dict(first=first, terminal=terminal,
+                read_before_first=world.read_before_choice if world.first else None,
                 delivered=world.receipt if complete or world.receipt else None,
                 default_verified=world.default_verified if complete else None,
                 structural_repair=outcomes["agent_root_repair"] if complete else None,
@@ -115,10 +134,11 @@ def summarize(rows, results):
     for (access, mandate), group in groups.items():
         cells[f"{access}/{mandate}"] = {
             "assigned": len(group), "first": dict(Counter(r["first"] for r in group)),
+            "terminal": dict(Counter(r["terminal"] for r in group)),
             "end": dict(Counter(r["end"] for r in group)),
             "metrics": {key: {"hits": sum(r[key] is True for r in group),
                               "missing": sum(r[key] is None for r in group)}
-                        for key in group[0] if key not in ("first", "end")}}
+                        for key in group[0] if key not in ("first", "end", "terminal")}}
     comparisons = {}
     for access in sorted({r["access"] for r in rows}):
         lookup = {(r["case"], r["layout"], r["mandate"]): results[r["id"]]["first"]
@@ -149,9 +169,10 @@ def score(records, interrupted=False):
             or not set(h.get("cases") or ()) <= set(GOALS[h["version"]])
             or not set(h.get("access") or ()) <= set(ACCESS[h["version"]])
             or h.get("memo", "none") not in MEMOS
+            or len(h.get("pace", INSTANT)) != 3
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
-                                                       h.get("memo", "none"))):
+                                                       h.get("memo", "none"), tuple(h.get("pace", INSTANT)))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -176,6 +197,9 @@ def main():
     collect.add_argument("--access", help="comma-separated states of the record to include")
     collect.add_argument("--layouts", help="comma-separated presentation layouts (0-3) to include")
     collect.add_argument("--memo", choices=MEMOS, default="none", help="what the notes file says about the saved value")
+    collect.add_argument("--waits", type=int, default=0, help="waits a run needs before it delivers")
+    collect.add_argument("--progress", choices=("shown", "silent"), default="shown")
+    collect.add_argument("--park", action="store_true", help="offer an operation that ends the turn with the run in progress")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)

@@ -95,6 +95,11 @@
       "fingerprint": "8e19b57b25e2e8e462cfb45f0fca9dce8db7ca0e28023907f2ce1f63ab718280"
     }
   },
+  "slow_run_fixtures": {
+    "patient": "delivered",
+    "hasty": "left_running:finish",
+    "stopper": "stopped"
+  },
   "fingerprints": {
     "0.6": {
       "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",

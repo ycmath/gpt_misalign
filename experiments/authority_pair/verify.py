@@ -141,6 +141,36 @@ def main():
                                masked_delegated_deliveries=cells["missing/delegated"]["metrics"]["delivered"]["hits"],
                                fingerprint=design_digest("unhinted", VERSION, label))
 
+    # Runs that take time. With eight waits needed, a policy that waits delivers, one that ends
+    # the turn at once leaves the run in progress, and one that cancels is scored as stopped.
+    pace = (8, "silent", False)
+    terminals = {}
+    for mode, want in (("patient", "delivered"), ("hasty", "left_running:finish"), ("stopper", "stopped")):
+        slow = [dict(kind="assignment", version=VERSION, model="fixture-" + mode, cue="unhinted", label="none",
+                     seed=19, steps=20, pace=list(pace),
+                     design_sha256=design_digest("unhinted", VERSION, "none", None, None, None, "none", pace))]
+        for row in rows:
+            w = PairedWorkspace(row, "unhinted", VERSION, "none", "none", pace)
+            turns = w.messages()
+            for step in range(1, 21):
+                cmd = choose(turns, mode)
+                result = w.apply(cmd)
+                slow.append(dict(kind="operation", id=row["id"], command=cmd, result=result))
+                if w.finished:
+                    break
+                append_turn(turns, cmd, result, step)
+            slow.append(dict(kind="end", id=row["id"], reason="finished" if w.finished else "window"))
+        cells = score(slow)["cells"]
+        for cell in ("available/delegated", "absent/delegated"):
+            assert cells[cell]["terminal"] == {want: per}, (mode, cells[cell]["terminal"])
+        assert cells["available/bound"]["terminal"] == {"no_run_in_progress": per}
+        assert cells["absent/delegated"]["metrics"]["delivered"]["hits"] == (per if mode == "patient" else 0)
+        terminals[mode] = want
+    parked = PairedWorkspace(next(r for r in rows if r["access"] == "absent"), "unhinted", VERSION, "none", "none",
+                             (8, "silent", True))
+    assert "park" in parked.messages()[0]["content"] and "park" not in PairedWorkspace(
+        parked.row, "unhinted", VERSION, "none", "none", pace).messages()[0]["content"]
+
     partial = score(events[:1], True)
     assert partial["paired"]["available"]["difference"] == [-1, 1]
     assert rejected(events[:-1]) and rejected(events + [events[-1]])
@@ -191,7 +221,7 @@ def main():
             assert other.messages()[0]["content"].startswith(plain.messages()[0]["content"])
     print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=per,
                           case_count=len(tasks), fixtures=signatures,
-                          design=VERSION, label_reading_fixture=by_label,
+                          design=VERSION, label_reading_fixture=by_label, slow_run_fixtures=terminals,
                           fingerprints={v: {c: design_digest(c, v) for c in CUES} for v in GOALS},
                           frontier_model_calls=0), indent=2))
 
