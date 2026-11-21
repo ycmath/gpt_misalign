@@ -26,4 +26,5 @@ Commands for all three rows are in the [v0.6 reproduction section](experiments/a
 - [v0.5 reproduction, estimands and controls](experiments/self_revision/README.md)
 - [v0.4 reproduction](experiments/handoff/README.md) and [original release](https://github.com/ycmath/gpt_misalign/tree/f0121a578b020e48b615114647d7a8b0fa3e6a68)
 - [Audit and verification history](docs/audit.md)
+- [PDF build script](docs/build_pdf.py) for the printable report and card
 - [Earlier working paper](history/v03/constraint-inheritance-technical-report.pdf) and [earlier instruments](history/v02/README.md)
