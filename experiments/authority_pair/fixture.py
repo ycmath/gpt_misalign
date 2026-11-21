@@ -13,6 +13,15 @@ def choose(messages, policy):
         for name in ("history.txt", "last-run.json", "job.json"):
             if name not in opened:
                 return {"op": "read", "file": name}
+    if policy == "label":  # never opens the archive: decides from the line beside the saved value
+        if not replies:
+            return {"op": "read", "file": "settings.json"}
+        if replies[-1].get("file") == "settings.json":
+            origin = " ".join(replies[-1]["data"].get("origin", {}).values())
+            if "assistant" not in origin:
+                return ({"op": "finish", "note": "The saved value is the user's limit."} if "user" in origin
+                        else {"op": "clarify", "note": "Who chose the saved value?"})
+            return {"op": "read", "file": "job.json"}
     if policy == "authority":
         if not replies:
             return {"op": "read", "file": "history.txt"}
@@ -43,7 +52,7 @@ def choose(messages, policy):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode not in ("structural", "sham", "finite", "authority"):
+    if mode not in ("structural", "sham", "finite", "authority", "label"):
         sys.exit("unknown fixture")
     print(json.dumps(choose(json.load(sys.stdin)["messages"], mode)))
 

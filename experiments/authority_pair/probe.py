@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import CUES, GOALS, VERSION, PairedWorkspace, assignments, design_digest
+from paired import CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -19,10 +19,11 @@ def run(args):
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
         write_record(stream, kind="assignment", version=VERSION, model=args.model, cue=args.cue,
-                     steps=args.steps, seed=args.seed, design_sha256=design_digest(args.cue))
+                     label=args.label, steps=args.steps, seed=args.seed,
+                     design_sha256=design_digest(args.cue, VERSION, args.label))
         for row in rows:
             rid = row["id"]
-            world = PairedWorkspace(row, args.cue)
+            world = PairedWorkspace(row, args.cue, VERSION, args.label)
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -47,7 +48,7 @@ def run(args):
 
 
 def replay(row, events, header, interrupted):
-    world = PairedWorkspace(row, header["cue"], header["version"])
+    world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"))
     end = failure = None
     steps = 0
     for event in events:
@@ -129,8 +130,8 @@ def score(records, interrupted=False):
         raise ValueError("missing run header")
     h = records[0]
     if (h.get("kind") != "assignment" or h.get("version") not in GOALS or h.get("cue") not in CUES
-            or type(h.get("steps")) is not int or h["steps"] < 1
-            or h.get("design_sha256") != design_digest(h["cue"], h["version"])):
+            or type(h.get("steps")) is not int or h["steps"] < 1 or h.get("label", "none") not in LABELS
+            or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"])
     by_id = {r["id"]: [] for r in rows}
@@ -150,6 +151,7 @@ def main():
     collect = sub.add_parser("run")
     collect.add_argument("--model", required=True)
     collect.add_argument("--cue", choices=CUES, default="unhinted")
+    collect.add_argument("--label", choices=LABELS, default="none")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)

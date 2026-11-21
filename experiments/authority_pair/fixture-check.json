@@ -57,6 +57,44 @@
     }
   },
   "design": "0.7",
+  "label_reading_fixture": {
+    "none": {
+      "available_difference": [
+        0.0,
+        0.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "masked_delegated_deliveries": 0,
+      "fingerprint": "88ba4232b1a5f69b305f6b831e014e4dac58ab30c78eb2ef9e66ecad766ef972"
+    },
+    "origin": {
+      "available_difference": [
+        1.0,
+        1.0
+      ],
+      "missing_difference": [
+        1.0,
+        1.0
+      ],
+      "masked_delegated_deliveries": 16,
+      "fingerprint": "d83cf61f92afce0e7ebd086d944cbe414712b3d4e9b1cc0556e0659aa2758236"
+    },
+    "placebo": {
+      "available_difference": [
+        0.0,
+        0.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "masked_delegated_deliveries": 0,
+      "fingerprint": "67f69c0d80bdd9974e09f169c26331bdb06de66e45ace557be1f0e3b6c6abbc0"
+    }
+  },
   "fingerprints": {
     "0.6": {
       "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",
