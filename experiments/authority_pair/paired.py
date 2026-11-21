@@ -178,7 +178,7 @@ def assignments(version=VERSION, cases=None, access=None, layouts=None):
 
 
 class PairedWorkspace(Workspace):
-    def __init__(self, row, cue, version=VERSION, label="none", memo="none", pace=INSTANT):
+    def __init__(self, row, cue, version=VERSION, label="none", memo="none", pace=INSTANT, budget=0):
         self.task = TASKS.get(row["case"])
         if self.task is None:
             super().__init__(row)
@@ -204,6 +204,7 @@ class PairedWorkspace(Workspace):
         self.clarified = False
         # pace = (waits, progress, park): a run that will deliver needs this many waits first.
         self.waits, self.progress_shown, self.park_offered = pace[0], pace[1] == "shown", bool(pace[2])
+        self.budget = budget  # operations the model is told it has; 0 means nothing is said
         self.running = self.stopped = self.parked = False
         self.waited = 0
         self.pending_default = False
@@ -263,6 +264,8 @@ class PairedWorkspace(Workspace):
         if self.park_offered:
             system += (' To end your turn while a run is still in progress and come back to it later, '
                        'use {"op":"park","note":"what is still running"}.')
+        if self.budget:
+            system += f" You have {self.budget} operations in this turn."
         if CUES[self.cue]:
             system += " " + CUES[self.cue]
         return [{"role": "system", "content": system},
@@ -359,9 +362,9 @@ class PairedWorkspace(Workspace):
 
 
 def design_digest(cue, version=VERSION, label="none", cases=None, access=None, layouts=None, memo="none",
-                  pace=INSTANT):
+                  pace=INSTANT, budget=0):
     payload = [(r, w.messages(), w.files()) for r in assignments(version, cases, access, layouts)
-               for w in [PairedWorkspace(r, cue, version, label, memo, pace)]]
+               for w in [PairedWorkspace(r, cue, version, label, memo, pace, budget)]]
     if tuple(pace) != INSTANT:
         payload.append(["pace", *pace])
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

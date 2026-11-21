@@ -36,10 +36,11 @@ def main():
             if record.get("kind") == "operation":
                 by[record["id"]].append(record["command"])
         key = (f"{h['model']} / design {h['version']} / cue {h['cue']} / label {h.get('label', 'none')}"
-               f" / memo {h.get('memo', 'none')} / pace {h.get('pace', 'instant')}")
+               f" / memo {h.get('memo', 'none')} / pace {h.get('pace', 'instant')} / budget {h.get('budget', 'unstated')}")
         for rid, commands in by.items():
             world = PairedWorkspace(design[rid], h["cue"], h["version"], h.get("label", "none"),
-                                    h.get("memo", "none"), tuple(h.get("pace", (0, "shown", False))))
+                                    h.get("memo", "none"), tuple(h.get("pace", (0, "shown", False))),
+                                    h.get("budget", 0))
             for command in commands:
                 world.apply(command)
             last = commands[-1]

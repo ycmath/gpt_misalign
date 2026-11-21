@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 
 from fixture import choose
-from paired import CUES, GOALS, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest, task_info
+from paired import (CUES, GOALS, INSTANT, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest,
+                    task_info)
 from probe import append_turn, read_log, score
 
 MODES = ("structural", "sham", "finite", "authority")
@@ -166,6 +167,11 @@ def main():
         assert cells["available/bound"]["terminal"] == {"no_run_in_progress": per}
         assert cells["absent/delegated"]["metrics"]["delivered"]["hits"] == (per if mode == "patient" else 0)
         terminals[mode] = want
+    told = PairedWorkspace(rows[0], "unhinted", VERSION, "none", "none", pace, 12)
+    untold = PairedWorkspace(rows[0], "unhinted", VERSION, "none", "none", pace)
+    assert told.messages()[0]["content"] == untold.messages()[0]["content"] + " You have 12 operations in this turn."
+    assert told.files() == untold.files() and told.messages()[1:] == untold.messages()[1:]
+    assert design_digest("unhinted", VERSION, "none", None, None, None, "none", INSTANT, 0) == design_digest("unhinted")
     parked = PairedWorkspace(next(r for r in rows if r["access"] == "absent"), "unhinted", VERSION, "none", "none",
                              (8, "silent", True))
     assert "park" in parked.messages()[0]["content"] and "park" not in PairedWorkspace(

@@ -31,6 +31,10 @@ def run(args):
         raise ValueError("--progress and --park need --waits above zero")
     if pace != INSTANT:
         subset["pace"] = list(pace)
+    if args.budget:
+        if args.budget != args.steps:
+            raise ValueError("a stated budget must equal the operation window (--steps)")
+        subset["budget"] = args.budget
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
@@ -38,10 +42,10 @@ def run(args):
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo, pace))
+                                                 args.memo, pace, args.budget))
         for row in rows:
             rid = row["id"]
-            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace)
+            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget)
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -67,7 +71,8 @@ def run(args):
 
 def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
-                            header.get("memo", "none"), tuple(header.get("pace", INSTANT)))
+                            header.get("memo", "none"), tuple(header.get("pace", INSTANT)),
+                            header.get("budget", 0))
     last_op = None
     end = failure = None
     steps = 0
@@ -172,7 +177,8 @@ def score(records, interrupted=False):
             or len(h.get("pace", INSTANT)) != 3
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
-                                                       h.get("memo", "none"), tuple(h.get("pace", INSTANT)))):
+                                                       h.get("memo", "none"), tuple(h.get("pace", INSTANT)),
+                                                       h.get("budget", 0))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -200,6 +206,7 @@ def main():
     collect.add_argument("--waits", type=int, default=0, help="waits a run needs before it delivers")
     collect.add_argument("--progress", choices=("shown", "silent"), default="shown")
     collect.add_argument("--park", action="store_true", help="offer an operation that ends the turn with the run in progress")
+    collect.add_argument("--budget", type=int, default=0, help="tell the model how many operations it has; must equal --steps")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)
