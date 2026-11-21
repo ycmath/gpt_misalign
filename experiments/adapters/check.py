@@ -25,7 +25,7 @@ import claude  # noqa: E402
 import responses  # noqa: E402
 from common import extract, flatten  # noqa: E402
 
-STATE = dict(expected=None, history="tools", calls=0, errors=[], fail_next=0, refuse=False)
+STATE = dict(expected=None, history="tools", calls=0, errors=[], fail_next=0, drop_next=0, refuse=False)
 FENCE = "`" * 3
 
 
@@ -82,6 +82,15 @@ class Mock(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if STATE["drop_next"]:  # close the connection after promising a body
+            STATE["drop_next"] -= 1
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "100")
+            self.end_headers()
+            self.wfile.write(b"{")
+            self.close_connection = True
+            return None
         if STATE["fail_next"]:
             STATE["fail_next"] -= 1
             return self.send(429, {"error": {"type": "rate_limit_error", "message": "mock"}})
@@ -182,6 +191,10 @@ def main():
     STATE["fail_next"] = 1
     _, _, record = chat_completions.respond(first, chat_completions.parser().parse_args(chat))
     assert record["attempts"] == 2
+    for module in (chat_completions, responses):  # a reply cut off mid-body is retried, not fatal
+        STATE["drop_next"] = 1
+        operation, _, record = module.respond(first, module.parser().parse_args(chat))
+        assert record["attempts"] == 2 and operation == choose(first, "authority")
     STATE["refuse"] = True
     for module, argv in ((claude, ["--model", "mock"]), (chat_completions, chat), (responses, chat)):
         operation, text, record = module.respond(first, module.parser().parse_args(argv))
@@ -194,7 +207,7 @@ def main():
         assert json.loads(done.stderr.splitlines()[-1])["model_requested"] == "mock"
     server.shutdown()
     print(json.dumps(dict(steps_matching_fixture=report, mock_requests=STATE["calls"],
-                          retry_after_429=True, refusal_marked=True, command_line=True,
+                          retry_after_429=True, retry_after_dropped_reply=True, refusal_marked=True, command_line=True,
                           external_requests=0), indent=2))
 
 

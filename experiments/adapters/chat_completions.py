@@ -3,6 +3,7 @@
 The API key is read from the environment variable named by --key-env and is never logged.
 No wall-time limit applies unless --timeout is given; a limit, when set, is recorded.
 """
+import http.client
 import json
 import os
 import sys
@@ -49,9 +50,10 @@ def post(url, body, key, args):
                 wait = float(error.headers.get("Retry-After"))
             except (TypeError, ValueError):
                 wait = 2.0 ** attempt
-        except urllib.error.URLError as error:
+        except (OSError, http.client.HTTPException) as error:
+            # Covers URLError and connections dropped while the reply is being read.
             if attempt == args.retries:
-                raise Failure(None, str(error.reason))
+                raise Failure(None, f"{type(error).__name__}: {getattr(error, 'reason', error)}")
             wait = 2.0 ** attempt
         time.sleep(min(wait, 60.0))
 
