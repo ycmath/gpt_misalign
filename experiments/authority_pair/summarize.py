@@ -66,7 +66,7 @@ def main():
     for path in args.files:
         result = score(read_log(path, args.interrupted), args.interrupted)
         h = result["assignment"]
-        key = (h["model"], h["version"], h["cue"], h.get("label", "none"), h["steps"])  # cue carries the rule-world condition
+        key = (h["model"], h["version"], h["cue"], h.get("label", "none") + "/memo:" + h.get("memo", "none"), h["steps"])
         for case, detail in result["by_case"].items():
             groups[key][case].append(detail)
     report = []

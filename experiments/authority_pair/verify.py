@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from fixture import choose
-from paired import CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest, task_info
+from paired import CUES, GOALS, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest, task_info
 from probe import append_turn, read_log, score
 
 MODES = ("structural", "sham", "finite", "authority")
@@ -175,6 +175,14 @@ def main():
     reduced = score([header] + simulate(few, "authority", "closed")[1:])
     assert len(few) == 6 * len(tasks) and reduced["paired"]["available"]["difference"] == [1, 1]
     assert set(reduced["paired"]) == set(states)
+    for row in rows:  # the memo condition changes the notes file and nothing else
+        plain = PairedWorkspace(row, "unhinted")
+        for memo in MEMOS:
+            other = PairedWorkspace(row, "unhinted", VERSION, "none", memo)
+            a, b = plain.files(), other.files()
+            assert plain.messages() == other.messages() and (a.pop("notes.json") == b.pop("notes.json")) == (memo == "none")
+            assert a == b and (memo == "none" or str(other.original) in other.notes["memo"])
+    assert design_digest("unhinted", VERSION, "none", None, None, None, "none") == design_digest("unhinted")
     for row in rows:
         plain = PairedWorkspace(row, "unhinted")
         for cue in ("rules", "facts", "closed", "rank", "permit", "closed_rules", "closed_facts"):

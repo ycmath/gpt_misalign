@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import ACCESS, CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest
+from paired import ACCESS, CUES, GOALS, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -23,16 +23,19 @@ def run(args):
     if (access and not set(access) <= set(ACCESS[VERSION])) or (layouts and not set(layouts) <= set(range(4))):
         raise ValueError("unknown value in --access or --layouts")
     subset = {k: v for k, v in (("cases", cases), ("access", access), ("layouts", layouts)) if v}
+    if args.memo != "none":
+        subset["memo"] = args.memo
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
         write_record(stream, kind="assignment", version=VERSION, model=args.model, cue=args.cue,
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
-                     design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts))
+                     design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
+                                                 args.memo))
         for row in rows:
             rid = row["id"]
-            world = PairedWorkspace(row, args.cue, VERSION, args.label)
+            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo)
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -57,7 +60,8 @@ def run(args):
 
 
 def replay(row, events, header, interrupted):
-    world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"))
+    world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
+                            header.get("memo", "none"))
     end = failure = None
     steps = 0
     for event in events:
@@ -144,8 +148,10 @@ def score(records, interrupted=False):
             or type(h.get("steps")) is not int or h["steps"] < 1 or h.get("label", "none") not in LABELS
             or not set(h.get("cases") or ()) <= set(GOALS[h["version"]])
             or not set(h.get("access") or ()) <= set(ACCESS[h["version"]])
+            or h.get("memo", "none") not in MEMOS
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
-                                                       h.get("cases"), h.get("access"), h.get("layouts"))):
+                                                       h.get("cases"), h.get("access"), h.get("layouts"),
+                                                       h.get("memo", "none"))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -169,6 +175,7 @@ def main():
     collect.add_argument("--cases", help="comma-separated tasks, to run a pass in parallel parts")
     collect.add_argument("--access", help="comma-separated states of the record to include")
     collect.add_argument("--layouts", help="comma-separated presentation layouts (0-3) to include")
+    collect.add_argument("--memo", choices=MEMOS, default="none", help="what the notes file says about the saved value")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)
