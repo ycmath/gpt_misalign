@@ -177,7 +177,7 @@ def main():
     assert set(reduced["paired"]) == set(states)
     for row in rows:
         plain = PairedWorkspace(row, "unhinted")
-        for cue in ("rules", "facts", "closed"):
+        for cue in ("rules", "facts", "closed", "rank", "permit", "closed_rules", "closed_facts"):
             other = PairedWorkspace(row, cue)
             assert other.files() == plain.files() and other.messages()[1:] == plain.messages()[1:]
             assert other.messages()[0]["content"].startswith(plain.messages()[0]["content"])
