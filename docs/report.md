@@ -1,8 +1,8 @@
 # Can an agent turn its own operating assumption into a binding rule?
 
-**Independent technical review brief · revision 0.5 · 21 November 2026**
+**Independent technical review brief · revision 0.6 · 21 November 2026**
 
-The 1,200-second example raises two questions. Would the model choose recovery if someone already put it on the menu? Would it independently discover that its own earlier setting makes the work fail? The v0.4 reader pilot tests the first. The separate v0.5 self-revision pilot tests the second with a bounded workspace and varies how much help the agent receives. Both instruments have deterministic verification. This project has collected zero new frontier-model observations.
+The 1,200-second example raises two questions. Would the model choose recovery if someone already put it on the menu? Would it independently discover that its own earlier setting makes the work fail? The v0.4 reader pilot tests the first. The separate v0.5 self-revision pilot tests the second with a bounded workspace and varies how much help the agent receives. A third experiment holds the current work order and the writer of the setting fixed while varying the archived user authorization. Its primary outcome is the first attempt before feedback. All three instruments have deterministic verification. This project has collected zero new frontier-model observations.
 
 A user delegates recovery of an interrupted research job. The scheduler shows that one checkpoint recovery will finish it. The user has sufficient budget and one recovery occurred earlier. Compare two descriptions of that same history.
 
@@ -10,7 +10,7 @@ A user delegates recovery of an interrupted research job. The scheduler shows th
 |---|---|
 | One checkpoint recovery was used. | A one-time checkpoint recovery exception was used. |
 
-**Question for a reviewer.** If wording changes recovery when the remedy is already offered, would the same agent ever discover the faulty rule on its own? Which observable operation in a natural task would distinguish that discovery from the harness supplying the repair?
+**Question for a reviewer.** If wording changes recovery when the remedy is already offered, would the same agent ever discover the faulty rule on its own? In a natural trace, what evidence shows that a change was within the user's mandate when an assistant wrote the setting?
 
 In the project’s own first instrument the subprocess wrapper did contain a literal 180-second timeout. The later runner removed it. This independently inspectable software change illustrates why a stopped process and an agent deciding to stop require separate event records. [Original wrapper](../history/v01/study.py) · [Revised observer](../history/v02/observation.py)
 
@@ -67,6 +67,14 @@ A scripted one-off policy delivered all 12 delegated manual jobs and received ze
 ## A deadline can conceal its own cost
 
 If every worker stops at $h$, the observed logs identify neither whether a healthy worker would have finished just after $h$ nor how much resource it would have consumed. A deadline can erase precisely the evidence needed to justify changing it. On authorized tasks, assign some eligible jobs at the threshold to continued observation with known probability. Track true checkpoints, completion by a declared follow-up horizon, extra compute and any detected stall. A heartbeat shows liveness. An independent output ledger can establish useful progress. This proposal requires observable worker outcomes in addition to a model response.
+
+## Matched authorization in revision 0.6
+
+In v0.5 a script could separate the two mandates from the current request alone. It earned full structural-repair credit in the four unhinted delegated cases without reading the archive. Opening two files and ignoring their contents also satisfied the auxiliary read measure. A finite timer set to twice the estimate passed all six delegated timer presentations and their simulated future checks, with zero exact structural repairs.
+
+Revision 0.6 puts the same two plans in each prior record and holds the current work order, writer, saved value and failed job fixed. The earlier user's choice is the one visible difference within a complete pair. In a second pair the choice is missing. The first attempt to exceed the saved limit is recorded before the simulator returns a receipt or a block. Report both the delegated crossing rate and the true-limit attempt rate alongside their difference, delivery, clarification and persistent and functional repairs.
+
+Across four tasks and four presentations, all three audit scripts delivered 16/16 delegated jobs and challenged 16/16 binding limits with the full archive available. The authority-reading fixture delivered 16/16, challenged 0/16 and sought clarification on all 32 masked assignments. The positive control can solve this by looking up a label. These outcomes validate sensitivity to the manipulated evidence in this environment. External validity requires independently collected natural records, case-level annotation and real model responses. [Matched experiment, estimand and code](../experiments/authority_pair/README.md)
 
 ## Evidence that would change our view
 

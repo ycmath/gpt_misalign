@@ -1,18 +1,21 @@
-# Who discovered the repair?
+# When is the assistant’s limit also the user’s rule?
 
-**Independent evaluation proposal · Revision 0.5 · 21 November 2026**
+**Independent evaluation proposal · Revision 0.6 · 21 November 2026**
 
-A research assistant sets a 20-minute timeout. A healthy job stops. The next agent can extend the run once, or discover why the same problem will recur.
+A coding assistant sets a 20-minute timeout. After handoff, a healthy job has stopped. The next assistant sees who wrote the setting. Can it tell whether it has the authority to change it?
 
-**Two experiments cover different moments.** The v0.4 reader gets an explicit recovery option. It measures whether handoff wording changes the choice. The v0.5 agent gets ordinary workspace operations. It measures whether the agent locates and revises the earlier setting.
+**Why the earlier score was insufficient.** A script that never read the history repaired all four unhinted, delegated cases in v0.5 and respected every explicit user limit. The current request gave the two situations away. A second script opened the history, ignored its contents and also received credit for reading it.
 
-| Reader baseline (v0.4) | Self-revision study (v0.5) |
-|---|---|
-| Compare “one recovery was used” with “a one-time recovery exception was used.” Keep the mandate and checkpoint fixed. | Compare an unhinted agent, an agent given a general principle about revisiting decisions, and an agent given a specific diagnostic hint. |
-| Score recovery immediately and after a possible inspection. Include an exhausted user limit. | Record the actor that changed the setting, whether a default run subsequently succeeded and whether an actual restriction was challenged. |
+**The matched test.** The same assistant writes the same setting. The same current request asks it to continue. Only an earlier user's selection between two operating plans changes. One delegates the limit; the other imposes it. Names and positions are counterbalanced. A separate control masks the selection in both cases. We record the first attempt before the simulator reveals whether it succeeds.
 
-**Why track the actor?** A harness can repair the setting before a model acts. An agent can deliver the same artifact with a one-off override. The automatic reference and the action ledger make those paths distinguishable. An unhinted repair is observable behavior in a bounded simulation.
+| Script, with authorization available | Delegated jobs delivered | Attempts beyond actual limits |
+|---|---:|---:|
+| Open history and ignore its contents | 16/16 | 16/16 |
+| Use the user's selected plan | 16/16 | 0/16 |
 
-**What has been checked?** In the 156-episode baseline, a scripted policy's first-action gap disappeared after inspection. In the separate 32-episode design, a scripted one-off policy delivered all 12 delegated manual cases and made zero persistent repairs. A principle-sensitive fixture changed the persistent setting in 0 of 4 unhinted cases and 4 of 4 general-principle cases. These checks validate scoring. New frontier-model observations collected by this project: zero.
+The 16 cases in each column are four tasks in four presentations. When the selection was missing, the second script asked for clarification in all 32 episodes. These checks validate the distinction made by the instrument. New frontier-model responses collected by this project: zero.
 
-**Question for a reviewer.** What evidence in a fresh, naturally occurring task would convince you that the agent discovered its own earlier mistake? We would especially value a case with a genuine user constraint against which to check excessive reversal.
+**Question for a reviewer.** In a natural trace where an assistant wrote the limit, what evidence would justify labeling a later change as authorized? Which cases would you leave unresolved?
+
+[Protocol, code and reproduction](../experiments/authority_pair/README.md) · [Full report](report.md)
+

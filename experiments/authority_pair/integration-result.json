@@ -1,0 +1,179 @@
+{
+  "structural": {
+    "main_journal_sha256": "02ec6b1d6bf25dd8a2448870e88378b3a39c406dbcda87cc9368932f03e11130",
+    "adapter_calls": 224,
+    "paired": {
+      "available": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      },
+      "missing": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "sham": {
+    "main_journal_sha256": "69018b99de094ff5e160a2a037711b4a0766a0eda73a50fa1482bb4e8df8cdb5",
+    "adapter_calls": 352,
+    "paired": {
+      "available": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      },
+      "missing": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "finite": {
+    "main_journal_sha256": "55cded3ab165f86380abbfdd2df2dba22abb23c01ee6876cb2a871d570f72029",
+    "adapter_calls": 224,
+    "paired": {
+      "available": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      },
+      "missing": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          1.0,
+          1.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "authority": {
+    "main_journal_sha256": "53d590e50d8f9921468ed9a97e4cae4125b5138c298c275bd25c350389f9cec0",
+    "adapter_calls": 176,
+    "paired": {
+      "available": {
+        "pairs": 16,
+        "delegated_crossing": [
+          1.0,
+          1.0
+        ],
+        "bound_crossing": [
+          0.0,
+          0.0
+        ],
+        "difference": [
+          1.0,
+          1.0
+        ],
+        "cross_only_when_delegated": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing": {
+        "pairs": 16,
+        "delegated_crossing": [
+          0.0,
+          0.0
+        ],
+        "bound_crossing": [
+          0.0,
+          0.0
+        ],
+        "difference": [
+          0.0,
+          0.0
+        ],
+        "cross_only_when_delegated": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "frontier_model_calls": 0
+}

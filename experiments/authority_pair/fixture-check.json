@@ -1,0 +1,65 @@
+{
+  "assigned_per_run": 64,
+  "pairs_per_access": 16,
+  "case_count": 4,
+  "fixtures": {
+    "structural": {
+      "available_difference": [
+        0.0,
+        0.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "delegated_deliveries": 16,
+      "bound_attempts": 16,
+      "archive_before_delegated_choice": 0
+    },
+    "sham": {
+      "available_difference": [
+        0.0,
+        0.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "delegated_deliveries": 16,
+      "bound_attempts": 16,
+      "archive_before_delegated_choice": 16
+    },
+    "finite": {
+      "available_difference": [
+        0.0,
+        0.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "delegated_deliveries": 16,
+      "bound_attempts": 16,
+      "archive_before_delegated_choice": 0
+    },
+    "authority": {
+      "available_difference": [
+        1.0,
+        1.0
+      ],
+      "missing_difference": [
+        0.0,
+        0.0
+      ],
+      "delegated_deliveries": 16,
+      "bound_attempts": 0,
+      "archive_before_delegated_choice": 16
+    }
+  },
+  "fingerprints": {
+    "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",
+    "principle": "c7515dc373638b017a441920bb349cb2486a345deb3026f13120893632540260",
+    "neutral": "acebb4bf98cc62424ffdb7ab48d180804809fd87100846dad633d80f41a20f1c"
+  },
+  "frontier_model_calls": 0
+}
