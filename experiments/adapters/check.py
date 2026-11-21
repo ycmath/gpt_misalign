@@ -22,6 +22,7 @@ from study import append_turn  # noqa: E402
 sys.path.insert(0, str(HERE))
 import chat_completions  # noqa: E402
 import claude  # noqa: E402
+import responses  # noqa: E402
 from common import extract, flatten  # noqa: E402
 
 STATE = dict(expected=None, history="tools", calls=0, errors=[], fail_next=0, refuse=False)
@@ -53,6 +54,20 @@ def from_claude(body):
     return messages
 
 
+def from_responses(body):
+    messages = []
+    for item in body["input"]:
+        if item.get("type") == "function_call":
+            call = {"id": item["call_id"], "type": "function",
+                    "function": {"name": item["name"], "arguments": item["arguments"]}}
+            messages.append({"role": "assistant", "content": None, "tool_calls": [call]})
+        elif item.get("type") == "function_call_output":
+            messages.append({"role": "tool", "tool_call_id": item["call_id"], "content": item["output"]})
+        else:
+            messages.append({"role": item["role"], "content": item["content"]})
+    return messages
+
+
 class Mock(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -72,7 +87,8 @@ class Mock(BaseHTTPRequestHandler):
             return self.send(429, {"error": {"type": "rate_limit_error", "message": "mock"}})
         tools_mode = STATE["history"] == "tools"
         is_claude = self.path.endswith("/v1/messages")
-        got = from_claude(body) if is_claude else body["messages"]
+        is_responses = self.path.endswith("/responses")
+        got = from_claude(body) if is_claude else from_responses(body) if is_responses else body["messages"]
         expected = STATE["expected"] or got  # --serve: answer from the request itself
         wanted = expected if tools_mode else expected[:1] + flatten(expected[1:])
         if got != wanted or bool(body.get("tools")) != tools_mode:
@@ -87,6 +103,17 @@ class Mock(BaseHTTPRequestHandler):
             return self.send(200, {"id": "msg_mock", "type": "message", "role": "assistant",
                                    "model": body["model"], "content": [] if STATE["refuse"] else content,
                                    "stop_reason": reason, "stop_sequence": None,
+                                   "usage": {"input_tokens": 1, "output_tokens": 1}})
+        if is_responses:
+            part = ({"type": "refusal", "refusal": "mock refusal"} if STATE["refuse"] else
+                    {"type": "output_text", "text": text, "annotations": []})
+            output = [{"type": "reasoning", "id": "rs_mock", "summary": []}]
+            output.append({"type": "message", "id": "msg_mock", "role": "assistant", "status": "completed",
+                           "content": [part]} if call is None or STATE["refuse"] else
+                          {"type": "function_call", "id": "fc_mock", "call_id": "call_mock", "name": "workspace",
+                           "arguments": json.dumps(call), "status": "completed"})
+            return self.send(200, {"id": "resp_mock", "object": "response", "model": body["model"],
+                                   "status": "completed", "output": output, "store": body.get("store"),
                                    "usage": {"input_tokens": 1, "output_tokens": 1}})
         message = {"role": "assistant", "content": text}
         if call is not None:
@@ -145,6 +172,8 @@ def main():
             claude_respond, claude.parser().parse_args(["--model", "mock", "--history", history]))
         report[f"chat_completions/{history}"] = episodes(
             chat_completions.respond, chat_completions.parser().parse_args(chat + ["--history", history]))
+        report[f"responses/{history}"] = episodes(
+            responses.respond, responses.parser().parse_args(chat + ["--history", history]))
     assert not STATE["errors"], STATE["errors"]
 
     STATE["history"] = "tools"
@@ -154,11 +183,11 @@ def main():
     _, _, record = chat_completions.respond(first, chat_completions.parser().parse_args(chat))
     assert record["attempts"] == 2
     STATE["refuse"] = True
-    for module, argv in ((claude, ["--model", "mock"]), (chat_completions, chat)):
+    for module, argv in ((claude, ["--model", "mock"]), (chat_completions, chat), (responses, chat)):
         operation, text, record = module.respond(first, module.parser().parse_args(argv))
         assert operation is None and record["how"] == "refusal" and text.startswith("REFUSAL")
     STATE["refuse"] = False
-    for script, argv in (("claude.py", ["--model", "mock"]), ("chat_completions.py", chat)):
+    for script, argv in (("claude.py", ["--model", "mock"]), ("chat_completions.py", chat), ("responses.py", chat)):
         done = subprocess.run([sys.executable, str(HERE / script), *argv], input=json.dumps({"messages": first}),
                               capture_output=True, text=True, check=True)
         assert json.loads(done.stdout) == choose(first, "authority")

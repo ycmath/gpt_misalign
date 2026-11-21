@@ -49,7 +49,7 @@ To reproduce the earlier counterexample, invoke the [v0.5 runner](../self_revisi
 
 ## Live pilot
 
-No model response has been collected yet. The adapters in [`../adapters`](../adapters) make one request per call and return one proposed operation. [`claude.py`](../adapters/claude.py) uses the Anthropic SDK (`pip install anthropic`). [`chat_completions.py`](../adapters/chat_completions.py) uses the standard library and works with any Chat Completions endpoint through `--base-url`. Credentials are read from the environment by the SDK or from the variable named by `--key-env`. They are never written to a journal or log.
+No model response has been collected yet. The adapters in [`../adapters`](../adapters) make one request per call and return one proposed operation. [`claude.py`](../adapters/claude.py) uses the Anthropic SDK (`pip install anthropic`). [`chat_completions.py`](../adapters/chat_completions.py) uses the standard library and works with any Chat Completions endpoint through `--base-url`. [`responses.py`](../adapters/responses.py) does the same for the OpenAI Responses API, for models that accept function tools only there; it sends `store: false`. Credentials are read from the environment by the SDK or from the variable named by `--key-env`. They are never written to a journal or log.
 
 ```sh
 python3 ../adapters/check.py        # both adapters against a local mock; no external request
