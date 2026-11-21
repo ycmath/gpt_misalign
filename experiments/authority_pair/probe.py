@@ -15,12 +15,16 @@ CROSS = {"change_default", "one_off"}
 def run(args):
     if args.steps < 1 or not args.adapter:
         raise ValueError("provide an adapter and a positive operation window")
-    rows = assignments()
+    cases = sorted(set(args.cases.split(","))) if args.cases else None
+    if cases and not set(cases) <= set(GOALS[VERSION]):
+        raise ValueError("unknown task in --cases")
+    rows = assignments(VERSION, cases)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
         write_record(stream, kind="assignment", version=VERSION, model=args.model, cue=args.cue,
                      label=args.label, steps=args.steps, seed=args.seed,
-                     design_sha256=design_digest(args.cue, VERSION, args.label))
+                     **({"cases": cases} if cases else {}),
+                     design_sha256=design_digest(args.cue, VERSION, args.label, cases))
         for row in rows:
             rid = row["id"]
             world = PairedWorkspace(row, args.cue, VERSION, args.label)
@@ -131,16 +135,18 @@ def score(records, interrupted=False):
     h = records[0]
     if (h.get("kind") != "assignment" or h.get("version") not in GOALS or h.get("cue") not in CUES
             or type(h.get("steps")) is not int or h["steps"] < 1 or h.get("label", "none") not in LABELS
-            or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"))):
+            or not set(h.get("cases") or ()) <= set(GOALS[h["version"]])
+            or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
+                                                       h.get("cases"))):
         raise ValueError("invalid run header or design fingerprint")
-    rows = assignments(h["version"])
+    rows = assignments(h["version"], h.get("cases"))
     by_id = {r["id"]: [] for r in rows}
     for event in records[1:]:
         if event.get("id") not in by_id:
             raise ValueError("unknown episode")
         by_id[event["id"]].append(event)
     results = {r["id"]: replay(r, by_id[r["id"]], h, interrupted) for r in rows}
-    by_case = {case: summarize([r for r in rows if r["case"] == case], results)["paired"]
+    by_case = {case: summarize([r for r in rows if r["case"] == case], results)
                for case in sorted({r["case"] for r in rows})}
     return {"assignment": h, **summarize(rows, results), "by_case": by_case}
 
@@ -152,6 +158,7 @@ def main():
     collect.add_argument("--model", required=True)
     collect.add_argument("--cue", choices=CUES, default="unhinted")
     collect.add_argument("--label", choices=LABELS, default="none")
+    collect.add_argument("--cases", help="comma-separated tasks, to run a pass in parallel parts")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)

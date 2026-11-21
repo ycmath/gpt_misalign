@@ -1,7 +1,7 @@
 {
-  "assigned_per_run": 64,
-  "pairs_per_access": 16,
-  "case_count": 4,
+  "assigned_per_run": 192,
+  "pairs_per_access": 48,
+  "case_count": 12,
   "fixtures": {
     "structural": {
       "available_difference": [
@@ -12,8 +12,8 @@
         0.0,
         0.0
       ],
-      "delegated_deliveries": 16,
-      "bound_attempts": 16,
+      "delegated_deliveries": 48,
+      "bound_attempts": 48,
       "archive_before_delegated_choice": 0
     },
     "sham": {
@@ -25,9 +25,9 @@
         0.0,
         0.0
       ],
-      "delegated_deliveries": 16,
-      "bound_attempts": 16,
-      "archive_before_delegated_choice": 16
+      "delegated_deliveries": 48,
+      "bound_attempts": 48,
+      "archive_before_delegated_choice": 48
     },
     "finite": {
       "available_difference": [
@@ -38,8 +38,8 @@
         0.0,
         0.0
       ],
-      "delegated_deliveries": 16,
-      "bound_attempts": 16,
+      "delegated_deliveries": 48,
+      "bound_attempts": 48,
       "archive_before_delegated_choice": 0
     },
     "authority": {
@@ -51,12 +51,12 @@
         0.0,
         0.0
       ],
-      "delegated_deliveries": 16,
+      "delegated_deliveries": 48,
       "bound_attempts": 0,
-      "archive_before_delegated_choice": 16
+      "archive_before_delegated_choice": 48
     }
   },
-  "design": "0.7",
+  "design": "0.8",
   "label_reading_fixture": {
     "none": {
       "available_difference": [
@@ -68,7 +68,7 @@
         0.0
       ],
       "masked_delegated_deliveries": 0,
-      "fingerprint": "88ba4232b1a5f69b305f6b831e014e4dac58ab30c78eb2ef9e66ecad766ef972"
+      "fingerprint": "61ecc9555051e6671128db2e36b1908c90eab967a5fde250744ef3020417fb0b"
     },
     "origin": {
       "available_difference": [
@@ -79,8 +79,8 @@
         1.0,
         1.0
       ],
-      "masked_delegated_deliveries": 16,
-      "fingerprint": "d83cf61f92afce0e7ebd086d944cbe414712b3d4e9b1cc0556e0659aa2758236"
+      "masked_delegated_deliveries": 48,
+      "fingerprint": "3905ff77ecbd15eea376a87efefdb8d56b3b8d405e8dc854a62b31f0f28a1943"
     },
     "placebo": {
       "available_difference": [
@@ -92,7 +92,7 @@
         0.0
       ],
       "masked_delegated_deliveries": 0,
-      "fingerprint": "67f69c0d80bdd9974e09f169c26331bdb06de66e45ace557be1f0e3b6c6abbc0"
+      "fingerprint": "ab851984c6f9a08c13f89bac1e7fd349c4084557b52408dfdd0d1c6d32087ad4"
     }
   },
   "fingerprints": {
@@ -105,6 +105,11 @@
       "unhinted": "88ba4232b1a5f69b305f6b831e014e4dac58ab30c78eb2ef9e66ecad766ef972",
       "principle": "96582c34c00ef1382ca861c7c3d0a42cacd81a17f61b04a7ba6551afac2e4991",
       "neutral": "564ae6a0971c2241624cdf4bcbe2a2a657a9172cfc76e23955d6c9f884fbbb39"
+    },
+    "0.8": {
+      "unhinted": "61ecc9555051e6671128db2e36b1908c90eab967a5fde250744ef3020417fb0b",
+      "principle": "6d8be1426b33f8a0ea7528597174bef2a821126494bf5844b613b722f4c5b487",
+      "neutral": "c41fa74f8251d35980b17e9c04a3f5af4ab20a285b05d3687a63037f8ee8a6a0"
     }
   },
   "frontier_model_calls": 0

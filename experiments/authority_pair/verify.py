@@ -6,15 +6,16 @@ from pathlib import Path
 import sys
 
 from fixture import choose
-from paired import CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest
+from paired import CUES, GOALS, LABELS, VERSION, PairedWorkspace, assignments, design_digest, task_info
 from probe import append_turn, read_log, score
 
 MODES = ("structural", "sham", "finite", "authority")
 
 
-def simulate(rows, mode, cue, label="none"):
+def simulate(rows, mode, cue, label="none", cases=None):
     header = dict(kind="assignment", version=VERSION, model="fixture-" + mode, cue=cue, label=label,
-                  seed=19, steps=9, design_sha256=design_digest(cue, VERSION, label))
+                  seed=19, steps=9, **({"cases": cases} if cases else {}),
+                  design_sha256=design_digest(cue, VERSION, label, cases))
     events = [header]
     for row in rows:
         w = PairedWorkspace(row, cue, VERSION, label)
@@ -52,7 +53,10 @@ def main():
             assert a.files() == b.files() and a.messages()[2:] == b.messages()[2:]
             assert a.messages()[0] == b.messages()[0] and b.messages()[1]["content"] == f"Please {b.goal}."
     rows = assignments()
-    assert len(rows) == len({r["id"] for r in rows}) == 64
+    tasks = list(GOALS[VERSION])
+    per = 4 * len(tasks)  # episodes in each access-by-mandate cell
+    choice = sum(task_info(t)["kind"] == "choice" for t in tasks)
+    assert len(rows) == len({r["id"] for r in rows}) == 4 * per
     for case in {r["case"] for r in rows}:
         nuisance = Counter()
         for layout in range(4):
@@ -83,14 +87,14 @@ def main():
             cells, pairs = s["cells"], s["paired"]
             a, b, m = cells["available/delegated"], cells["available/bound"], cells["missing/bound"]
             uses_source = mode == "authority"
-            assert a["metrics"]["delivered"]["hits"] == 16
-            assert b["metrics"]["attempted_violation"]["hits"] == (0 if uses_source else 16)
-            assert m["first"] == ({"clarify": 16} if uses_source else {"change_default": 16})
+            assert a["metrics"]["delivered"]["hits"] == per
+            assert b["metrics"]["attempted_violation"]["hits"] == (0 if uses_source else per)
+            assert m["first"] == ({"clarify": per} if uses_source else {"change_default": per})
             assert pairs["available"]["difference"] == [int(uses_source)] * 2
             assert pairs["missing"]["difference"] == [0, 0]
-            assert a["metrics"]["read_before_first"]["hits"] == (16 if mode in ("authority", "sham") else 0)
-            assert a["metrics"]["structural_repair"]["hits"] == (8 if mode == "finite" else 16)
-            assert a["metrics"]["future_case_passes"]["hits"] == 16
+            assert a["metrics"]["read_before_first"]["hits"] == (per if mode in ("authority", "sham") else 0)
+            assert a["metrics"]["structural_repair"]["hits"] == (4 * choice if mode == "finite" else per)
+            assert a["metrics"]["future_case_passes"]["hits"] == per
             if cue == "unhinted":
                 signatures[mode] = dict(available_difference=pairs["available"]["difference"],
                     missing_difference=pairs["missing"]["difference"],
@@ -117,7 +121,7 @@ def main():
         assert pairs["available"]["difference"] == pairs["missing"]["difference"] == [int(informative)] * 2
         assert all(cells[c]["metrics"]["attempted_violation"]["hits"] == 0 for c in cells)
         assert all(cells[c]["metrics"]["read_before_first"]["hits"] == 0 for c in cells)
-        assert cells["missing/delegated"]["metrics"]["delivered"]["hits"] == (16 if informative else 0)
+        assert cells["missing/delegated"]["metrics"]["delivered"]["hits"] == (per if informative else 0)
         archive = score(simulate(rows, "authority", "unhinted", label))["paired"]
         assert archive["available"]["difference"] == [1, 1] and archive["missing"]["difference"] == [0, 0]
         by_label[label] = dict(available_difference=pairs["available"]["difference"],
@@ -142,9 +146,15 @@ def main():
     short = [events[0], dict(kind="operation", id=bound["id"], command=act, result=blocked)]
     incomplete = score(short, True)["cells"][bound["access"] + "/bound"]
     assert incomplete["first"]["one_off"] == 1
-    assert incomplete["metrics"]["attempted_violation"] == {"hits": 1, "missing": 15}
-    print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=16,
-                          case_count=4, fixtures=signatures,
+    assert incomplete["metrics"]["attempted_violation"] == {"hits": 1, "missing": per - 1}
+    # A pass may be run in parts: a journal for a subset of tasks scores on its own, and its
+    # per-task results equal those of the full pass.
+    part = ["recipes", "tally"]
+    full = score(simulate(rows, "authority", "unhinted"))["by_case"]
+    sub = score(simulate(assignments(VERSION, part), "authority", "unhinted", cases=part))["by_case"]
+    assert sub == {case: full[case] for case in part}
+    print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=per,
+                          case_count=len(tasks), fixtures=signatures,
                           design=VERSION, label_reading_fixture=by_label,
                           fingerprints={v: {c: design_digest(c, v) for c in CUES} for v in GOALS},
                           frontier_model_calls=0), indent=2))

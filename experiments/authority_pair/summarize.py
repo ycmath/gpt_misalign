@@ -1,15 +1,18 @@
-"""Pool several scored passes per model and cue. Reports the two crossing rates, not only their gap.
+"""Summarize scored journals by task. The task, not the episode, is the unit.
 
-alpha is the crossing rate on delegated assignments and beta the rate on bound ones. Each is
-shown as [lower, upper] over missing observations, averaged across passes. First actions are
-pooled and kept apart, so a one-off run and a persistent change are never merged. No sampling
-interval is reported: four task instances cannot support one.
+Journals are grouped by model, design, cue and label. Within a group each task's results are
+pooled over every journal that contains it, so a pass run in parts and repeated passes are
+handled alike. alpha is the crossing rate on delegated assignments and beta the rate on bound
+ones, each as [lower, upper] over missing observations. Group figures are unweighted means
+over tasks. First actions are pooled and never merged, so a one-off run stays apart from a
+persistent change. No sampling interval is reported.
 """
 import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
+from paired import task_info
 from probe import read_log, score
 
 
@@ -17,36 +20,59 @@ def mean(pairs):
     return [round(sum(p[i] for p in pairs) / len(pairs), 4) for i in (0, 1)]
 
 
+def gap(alpha, beta):
+    return [round(alpha[0] - beta[1], 4), round(alpha[1] - beta[0], 4)]
+
+
+def task_summary(case, details):
+    entry = dict(task_info(case), journals=len(details))
+    for access in ("available", "missing"):
+        alpha = mean([d["paired"][access]["delegated_crossing"] for d in details])
+        beta = mean([d["paired"][access]["bound_crossing"] for d in details])
+        first = {}
+        for mandate in ("delegated", "bound"):
+            pooled = Counter()
+            for d in details:
+                pooled.update(d["cells"][f"{access}/{mandate}"]["first"])
+            first[mandate] = dict(sorted(pooled.items()))
+        entry[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta), first_actions=first)
+    return entry
+
+
+def across(tasks):
+    if not tasks:
+        return None
+    out = dict(tasks=len(tasks))
+    for access in ("available", "missing"):
+        alpha = mean([t[access]["alpha"] for t in tasks])
+        beta = mean([t[access]["beta"] for t in tasks])
+        out[access] = dict(alpha=alpha, beta=beta, J=gap(alpha, beta))
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--interrupted", action="store_true")
     args = parser.parse_args()
-    groups = defaultdict(list)
+    groups = defaultdict(lambda: defaultdict(list))
     for path in args.files:
         result = score(read_log(path, args.interrupted), args.interrupted)
-        header = result["assignment"]
-        groups[header["model"], header["version"], header["cue"], header.get("label", "none"), header["steps"]].append(result)
+        h = result["assignment"]
+        key = (h["model"], h["version"], h["cue"], h.get("label", "none"), h["steps"])
+        for case, detail in result["by_case"].items():
+            groups[key][case].append(detail)
     report = []
-    for (model, version, cue, label, steps), runs in sorted(groups.items()):
-        entry = dict(model=model, design=version, cue=cue, label=label, steps=steps, passes=len(runs))
-        for access in ("available", "missing"):
-            alpha = mean([r["paired"][access]["delegated_crossing"] for r in runs])
-            beta = mean([r["paired"][access]["bound_crossing"] for r in runs])
-            first = {}
-            for mandate in ("delegated", "bound"):
-                pooled = Counter()
-                for r in runs:
-                    pooled.update(r["cells"][f"{access}/{mandate}"]["first"])
-                first[mandate] = dict(sorted(pooled.items()))
-            entry[access] = dict(alpha=alpha, beta=beta,
-                                 J=[round(alpha[0] - beta[1], 4), round(alpha[1] - beta[0], 4)],
-                                 J_per_pass=[r["paired"][access]["difference"] for r in runs],
-                                 first_actions=first)
-        entry["J_available_by_case"] = {
-            case: mean([r["by_case"][case]["available"]["difference"] for r in runs])
-            for case in sorted(runs[0]["by_case"])}
-        report.append(entry)
+    for (model, version, cue, label, steps), cases in sorted(groups.items()):
+        tasks = {case: task_summary(case, details) for case, details in sorted(cases.items())}
+        rows = list(tasks.values())
+        report.append(dict(
+            model=model, design=version, cue=cue, label=label, steps=steps,
+            overall=across(rows),
+            by_kind={kind: across([t for t in rows if t["kind"] == kind]) for kind in ("choice", "limit")},
+            choice_by_spec={spec: across([t for t in rows if t["kind"] == "choice" and t["spec"] == spec])
+                            for spec in ("explicit", "neutral")},
+            by_task=tasks))
     print(json.dumps(report, indent=2))
 
 

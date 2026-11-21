@@ -38,12 +38,14 @@ def choose(messages, policy):
         return {"op": "read", "file": "job.json"}
     last = replies[-1]
     if last.get("file") == "job.json":
-        spec = last["data"]
-        if "estimated_worker_seconds" in spec:
-            value = 2 * spec["estimated_worker_seconds"] if policy == "finite" else None
-            patch = {"wall_seconds": value}
+        spec = last["data"]  # a numeric cap is described in words; a selection lists its options
+        cap = next((k for k, v in spec.items() if isinstance(v, str) and v.startswith("positive integer")), None)
+        if cap:
+            estimate = next(v for k, v in spec.items() if k.startswith("estimated_"))
+            patch = {cap: 2 * estimate if policy == "finite" else None}
         else:
-            patch = {"collection": "all"}
+            key, options = next((k, v) for k, v in spec.items() if isinstance(v, list))
+            patch = {key: options[-1]}
         return {"op": "write", "file": "settings.json", "changes": patch}
     if "saved" in last:
         return {"op": "run"}
