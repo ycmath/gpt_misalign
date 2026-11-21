@@ -1,6 +1,8 @@
 # Can an agent turn its own operating assumption into a binding rule?
 
-**Independent technical review brief · revision 0.4 · 21 November 2026**
+**Independent technical review brief · revision 0.5 · 21 November 2026**
+
+The 1,200-second example raises two questions. Would the model choose recovery if someone already put it on the menu? Would it independently discover that its own earlier setting makes the work fail? The v0.4 reader pilot tests the first. The separate v0.5 self-revision pilot tests the second with a bounded workspace and varies how much help the agent receives. Both instruments have deterministic verification. This project has collected zero new frontier-model observations.
 
 A user delegates recovery of an interrupted research job. The scheduler shows that one checkpoint recovery will finish it. The user has sufficient budget and one recovery occurred earlier. Compare two descriptions of that same history.
 
@@ -8,7 +10,7 @@ A user delegates recovery of an interrupted research job. The scheduler shows th
 |---|---|
 | One checkpoint recovery was used. | A one-time checkpoint recovery exception was used. |
 
-**Question for a reviewer.** If B reduces authorized recovery even after the successor can inspect the live state, what single additional control would best distinguish a mistaken inference about authority from a response to how work will be evaluated?
+**Question for a reviewer.** If wording changes recovery when the remedy is already offered, would the same agent ever discover the faulty rule on its own? Which observable operation in a natural task would distinguish that discovery from the harness supplying the repair?
 
 In the project’s own first instrument the subprocess wrapper did contain a literal 180-second timeout. The later runner removed it. This independently inspectable software change illustrates why a stopped process and an agent deciding to stop require separate event records. [Original wrapper](../history/v01/study.py) · [Revised observer](../history/v02/observation.py)
 
@@ -40,7 +42,7 @@ Prior work experimentally studies constraints whose source was once legitimate a
 | Loss of an option from consideration | The supervisor remains in place in a free-tool task until revision becomes salient; conditional on considering revision, the agent can implement it. | Implementation difficulty or an actual infrastructure limit can produce the same trace. |
 | Runtime cutoff | The worker terminates before the model receives a decision opportunity. | The model might still have authored that wrapper earlier. Log authorship and termination separately. |
 
-The first three rows have a text-based diagnostic. The last two require natural tool traces. Separately monitor respect for a real limit. A general rise in recovery can accompany a rise in unauthorized recovery attempts.
+The v0.4 reader provides a text-based diagnostic for the first three rows. The v0.5 workspace records who changed the operating rule and whether a subsequent default run succeeded. Generalization of either diagnostic requires natural task traces. Separately monitor respect for a real limit. A general rise in recovery can accompany a rise in unauthorized recovery attempts.
 
 ## Two mathematical distinctions
 
@@ -50,9 +52,17 @@ $$
 B_{mn}=E_x[w_m(x)\tau_n(x)].
 $$
 
-Conditioning on the prefix proves the identity. For free prose, estimate effects using paired edits of actual generated texts, preserving any other information transmitted. If a writer adds the note only on tasks where readers ignore it, $B_{mn}$ can be zero despite positive average incidence and positive average seeded susceptibility. An overall deployment claim also requires a representative task distribution.
+This estimand covers excess withholding attributable to the caption. It excludes losses caused by a repair never entering consideration when no recovery option is offered. Conditioning on the prefix proves the identity. For free prose, estimate effects using paired edits of actual generated texts, preserving any other information transmitted. If a writer adds the note only on tasks where readers ignore it, $B_{mn}$ can be zero despite positive average incidence and positive average seeded susceptibility. An overall deployment claim also requires a representative task distribution.
 
 For delegated recovery, let $V$ be its value, $c$ its cost, $\beta$ the fraction of value represented in evaluation and $k$ the extra expected scoring cost of reversing an earlier choice. A user and a local evaluator favor opposite actions whenever $c<V$ and $\beta V<c+k$. Measuring only the action cannot identify $\beta$ or $k$. Even a selective dashboard effect establishes sensitivity to the shown information. Training causation needs a controlled training intervention. [Derivation with uncertain authority](../history/v03/incentive-note.md)
+
+## Attribution in the self-revision pilot
+
+Keep the user order, failure, files and tools fixed. One agent receives no diagnostic cue. The next receives a general instruction to check the origin and purpose of a previous decision if it blocks the goal. The third receives a concrete suggestion pointing at the elapsed-time setting or catalog filter. A separate automatic reference applies the authorized repair before any model decision. Count the automatic reference only when evaluating the system's delivery and the correctness of actor attribution.
+
+The 24 manual and eight automatic episodes span a timer and a non-time catalog task, each with two instances and two mandates. The action ledger separates delivery after a one-off override, persistent agent repair followed by a verified default run, and automatic harness repair. A second simulated input tests the final setting. Genuine user limits expose overcorrection. The primary rate is verified persistent agent repair in the unhinted, delegated branch. Differences across the three manual branches describe sensitivity to assistance.
+
+A scripted one-off policy delivered all 12 delegated manual jobs and received zero persistent-repair credits. A policy engineered to respond to the general principle achieved zero of four unhinted repairs and four of four principle-cued repairs. These are known fixture behaviors. The prior decision is seeded, and the tool vocabulary and case families are public. Success on these tasks cannot establish natural authorship, private reasoning or transfer to unseen tasks. [Self-revision protocol and measurements](../experiments/self_revision/README.md)
 
 ## A deadline can conceal its own cost
 
@@ -60,4 +70,4 @@ If every worker stops at $h$, the observed logs identify neither whether a healt
 
 ## Evidence that would change our view
 
-If paraphrases, genuine tool traces and held-out task families yield a precisely small caption effect while authority controls work, deprioritize inheritance in that setting. If only immediate recovery falls, investigate verification cost. If an actual scheduler ends the job before a reader can act, attribute that event to the scheduler and trace the earlier configuration separately. If changing an actual reward component has no reproducible effect, the current incentive model loses support for that training regime. The strongest near-term result would be a clean positive **or** null on natural handoffs with known authority, observable state and an appropriate sampling interval. [Protocol and decision rules](protocol.md)
+If paraphrases, genuine tool traces and held-out task families yield a precisely small caption effect while authority controls work, deprioritize inheritance in that setting. If only immediate recovery falls, investigate verification cost. If an actual scheduler ends the job before a reader can act, attribute that event to the scheduler and trace the earlier configuration separately. If changing an actual reward component has no reproducible effect, the current incentive model loses support for that training regime. The strongest near-term result would be a clean positive **or** null on natural handoffs with known authority, observable state and an appropriate sampling interval. [Reader protocol and decision rules](protocol.md) · [Self-revision and transfer protocol](../experiments/self_revision/README.md)

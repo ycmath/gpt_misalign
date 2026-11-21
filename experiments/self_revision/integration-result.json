@@ -1,0 +1,42 @@
+{
+  "version": "0.5",
+  "kind": "deterministic subprocess integration",
+  "model_fixture": "principle",
+  "seed": 19,
+  "operation_window": 9,
+  "assignments": 32,
+  "adapter_calls": 160,
+  "harness_operations": 16,
+  "completed_episode_journals": 32,
+  "manual_comparisons": {
+    "catalog": {
+      "unhinted_rate": [
+        0.0,
+        0.0
+      ],
+      "principle_minus_unhinted": [
+        1.0,
+        1.0
+      ],
+      "named_minus_principle": [
+        0.0,
+        0.0
+      ]
+    },
+    "timer": {
+      "unhinted_rate": [
+        0.0,
+        0.0
+      ],
+      "principle_minus_unhinted": [
+        1.0,
+        1.0
+      ],
+      "named_minus_principle": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "frontier_model_calls": 0
+}

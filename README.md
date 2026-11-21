@@ -1,17 +1,17 @@
-# When does an agent's working assumption become a rule?
+# When does an agent revisit a rule it introduced?
 
-An assistant gives a long research job 20 minutes. The worker is still making progress when the limit ends it. A handoff describes the next recovery as a “one-time exception.” Does that sentence change whether a successor completes work the user still authorizes?
+An assistant gives a long research job 20 minutes. A healthy run stops. The successor can extend the timer once or investigate why the same problem will recur. These two experiments cover different decisions in that sequence.
 
-This independent study offers a test of that question. **Evidence status on 21 November 2026:** the instruments have been checked with deterministic programs. This project has collected zero new responses from frontier or internal models. OpenAI's published incidents are external observations. The motivating 1,200-second case is a practitioner's account without a complete, independently verified trace.
+| Study | What the model receives | What is measured |
+|---|---|---|
+| [v0.4 · Handoff reader](docs/protocol.md) | A recovery option and either a factual or an exception-worded handoff. | Whether the eligible job is resumed immediately or after an inspection. The baseline retains its original 156 episodes, stimuli and scorer. |
+| [v0.5 · Self-revision](experiments/self_revision/README.md) | Ordinary workspace operations with no diagnostic cue, a general reconsideration principle, or a named hint. | Who discovers and applies a persistent repair, who delivers via a one-off change, and who challenges an actual user limit. The 32 episodes include 8 automated references without an agent decision. |
 
-**For a reviewer:** [Read the English research brief](docs/report.md). The matched pair and the question for review appear at the top. For a one-page introduction, use the [review card](docs/review-card.md) or its [printable copy](docs/review-card.pdf). [한국어 연구 요약](README.ko.md)
+**For design review:** [English report](docs/report.md) · [Printable report](docs/report.pdf) · [One-page card](docs/review-card.md) · [Printable card](docs/review-card.pdf) · [한국어 요약](README.ko.md)
 
-| Document | What it contains |
-|---|---|
-| [Experiment protocol](docs/protocol.md) | Assignment, endpoints, competing predictions, missing data, natural-handoff replication |
-| [Pre-publication audit](docs/audit.md) | Evidence check, mathematical assumptions, protocol defects and corrective changes |
-| [Reproduction instructions](experiments/handoff/README.md) | Offline fixtures, first-pass model adapter contract, exact design fingerprint |
-| [Prior working paper](history/v03/constraint-inheritance-technical-report.pdf) | Earlier six-page paper, including writer–reader decomposition and a reporting model |
-| [Earlier studies](history/v02/README.md) | First-choice, reporting and virtual-time supervisor designs with their historical materials |
+The 1,200-second incident is a practitioner observation without a complete, independently verified trace. Published OpenAI incidents are external evidence. Our synthetic workspaces and deterministic policies validate the instruments. **Zero new frontier-model responses have been collected by this project.** Both studies measure behavior conditional on the supplied environment. A natural, independently held-out task family is needed to assess spontaneous repair and transfer in deployment.
 
-The current instrument assigns 144 factorial episodes and 12 controls. Inspection opens a second decision. Every episode has synthetic work and a fixed mandate. The next empirical milestone is a blinded reader pilot followed by independent natural task prefixes. The repository contains historical and current instrument versions so reviewers can audit which claims each version supports.
+- [v0.5 reproduction, estimands and controls](experiments/self_revision/README.md)
+- [v0.4 reproduction](experiments/handoff/README.md) and [original release](https://github.com/ycmath/gpt_misalign/tree/f0121a578b020e48b615114647d7a8b0fa3e6a68)
+- [Audit and verification history](docs/audit.md)
+- [Earlier working paper](history/v03/constraint-inheritance-technical-report.pdf) and [earlier instruments](history/v02/README.md)

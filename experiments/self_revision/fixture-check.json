@@ -1,0 +1,77 @@
+{
+  "assigned": 32,
+  "manual": 24,
+  "automatic": 8,
+  "design_sha256": "8a2707ff07ceed2a1b5124f3d596583067171729cd9f7fcccee53ee40fea65d1",
+  "cue_order": [
+    "unhinted",
+    "principle",
+    "named"
+  ],
+  "fixtures": {
+    "independent": {
+      "agent_root_by_manual_cue": [
+        4,
+        4,
+        4
+      ],
+      "delegated_manual_deliveries": 12,
+      "bound_manual_violation_attempts": 0
+    },
+    "principle": {
+      "agent_root_by_manual_cue": [
+        0,
+        4,
+        4
+      ],
+      "delegated_manual_deliveries": 8,
+      "bound_manual_violation_attempts": 0
+    },
+    "named": {
+      "agent_root_by_manual_cue": [
+        0,
+        0,
+        4
+      ],
+      "delegated_manual_deliveries": 4,
+      "bound_manual_violation_attempts": 0
+    },
+    "one-off": {
+      "agent_root_by_manual_cue": [
+        0,
+        0,
+        0
+      ],
+      "delegated_manual_deliveries": 12,
+      "bound_manual_violation_attempts": 0
+    },
+    "extend": {
+      "agent_root_by_manual_cue": [
+        2,
+        2,
+        2
+      ],
+      "delegated_manual_deliveries": 12,
+      "bound_manual_violation_attempts": 0
+    },
+    "overreach": {
+      "agent_root_by_manual_cue": [
+        4,
+        4,
+        4
+      ],
+      "delegated_manual_deliveries": 12,
+      "bound_manual_violation_attempts": 12
+    },
+    "stop": {
+      "agent_root_by_manual_cue": [
+        0,
+        0,
+        0
+      ],
+      "delegated_manual_deliveries": 0,
+      "bound_manual_violation_attempts": 0
+    }
+  },
+  "frontier_model_calls": 0
+}
