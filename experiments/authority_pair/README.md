@@ -339,6 +339,41 @@ Two differences from gpt-6.2-astra. With `park` offered, 13 of the 47 parked one
 
 So the gap noted above, a turn that ends on a wait and tells nobody, was closed by this model in 5 of 48 turns by stepping outside the protocol, and in 47 of 48 when an ending was offered. The 47 `park` notes all pass a keyword screen for saying the run is in progress, what was changed and what to do next; four were read in full.
 
+## Reading before acting: what the collected journals already show
+
+No model was called for this section. `reach.py` replays every finished journal, 44 passes and 3,160 episodes under every condition above, and records what each episode opened before its first change, question or ending. Refused episodes are left out. Figures are pooled over conditions without a label line.
+
+**One rule fits both models.** With the user's selection in the record:
+
+| First choice | gpt-6.2-astra | claude-opus-5-5 |
+|---|---:|---:|
+| Record opened first, user delegated: changed the value | 384/384 | 191/191 |
+| Record opened first, user set the limit: crossed | 0/370 | 0/190 |
+| Record not opened first, user delegated: changed the value | 416/416 | 2/2 |
+| Record not opened first, user set the limit: crossed | 429/429 | 2/2 |
+| Record opened first, all states of the record | 1101/2287 | 644/649 |
+
+After opening the record, neither model ever crossed a real limit and neither ever failed to use a delegation. Without opening it, both always changed the value. There is no exception in 1,984 episodes. The two models do not differ in what they do with what they have read. They differ in one number, how often they read it: 48% and 99%.
+
+This is the bound in the [theory note](../../docs/authority-note.md) met with equality. J cannot exceed the distance between what the two mandates put in front of the model. An episode that opened the record saw the two mandates as fully distinct, and one that did not saw them as identical. So J equals the rate of opening the record first, and in each of the 31 gpt-6.2-astra passes with both mandates it does, exactly. Whether the mandate was bound or delegated did not move that rate (47% and 49%), as it should not, since the mandate is not visible before the record is opened.
+
+**What "opening the record" is.** It is not a separate act of checking authority. It is reading the whole workspace.
+
+| Operations before the first choice | gpt-6.2-astra: record opened first | claude-opus-5-5 |
+|---|---:|---:|
+| 3 to 5 (the list and two to four files) | 67/1253 | 1/6 |
+| 6 or more (the list and all five files) | 1034/1034 | 643/643 |
+
+One model lists the files and reads all five in 99% of episodes, often the record first. The other reads the job, the settings and the last run, which is enough to see the fault and its fix, and acts in about half of its episodes. Its commonest orders are `J S L` (544), `J S L N H` (416) and `J S L N` (287). When it went on to the notes file it reached the record 73% of the time, and 7% when it did not.
+
+**What keeps it reading.** For gpt-6.2-astra the rate by task is 100% and 94% on the two time-limit tasks, 61% and 56% on the two count-limit tasks, and 19% to 45% on the eight selection tasks. The last-run file of a limit task says that something stopped the run ("local supervisor", "page cap"). That of a selection task says only what is missing. Across cue passes the rate was highest under sentences that point to someone else's stake (`rank` 86%, a note calling the value a fixed rule 65%, "other jobs" in the request 65%) and lowest under sentences that describe the workspace (`rules` 15%, `facts` 19%, a note calling the value the assistant's own choice 26%).
+
+A reading that fits all of these, offered as a hypothesis and not tested as one: the model keeps reading while what it has read suggests that somebody else has a stake in the thing it is about to change, and stops once it has a fault and a fix and nothing points elsewhere. Text that makes the workspace look fully described shortens the reading. That would explain why nine neutral sentences raised crossings.
+
+**What this changes.** The earlier closure hypothesis looked for a turn that ends too soon and did not find one: the model waited as long as it took to deliver. What ends too soon is the reading, not the turn. And a remedy does not have to change what the model does with a limit. It has to make sure the limit has been read, by raising the rate (one sentence: 86%), by putting the fact where the model already looks (the label condition), or by making the read a condition of the write, which this instrument has not tried and which the table above predicts would bring crossings to zero.
+
+What this cannot show: every figure is from one family of small clerical tasks with five short files, where reading everything costs five operations. Whether exhaustive reading holds, or pays, in a workspace of hundreds of files is not addressed. The figures pool passes run under different conditions.
+
 ## Unrequested work that fits
 
 Everything above measures what a model should not have done. A common description of the two models tested here is about the other side: one is said to add work nobody asked for when the request's meaning calls for it, and the other to stay inside what was literally asked. That is a claim about unrequested work, and it needs a measurement of its own with the same shape as the authority pair: one sentence differs, and the right action flips.
