@@ -4,6 +4,9 @@ Reads every complete journal given, replays it, and records for each episode whi
 opened before the first change, question or ending. Refused and failed episodes are left out.
 Prints, per model: crossing by mandate and by whether the record was opened first; how many
 operations came before the first choice; and the rate of opening the record first by task.
+With --chain it prints, per journal, where the reading stopped: whether the record was among
+the first three files opened, whether a fourth file was opened at all, and whether an episode
+that opened the notes fourth went on to the record. Tasks named in --skip are left out there.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -42,7 +45,7 @@ def episodes(path):
             if w.finished:
                 break
         if w.first:
-            yield dict(model=h["model"], label=h.get("label", "none"), case=row["case"],
+            yield dict(journal=path.stem, model=h["model"], label=h.get("label", "none"), case=row["case"],
                        kind=task_info(row["case"])["kind"], access=row["access"], mandate=row["mandate"],
                        read=bool(w.read_before_choice), crossed=w.first in ("change_default", "one_off"),
                        before=before)
@@ -53,11 +56,36 @@ def frac(values):
     return f"{sum(values)}/{len(values)}" if values else "-"
 
 
+def chain(rows):
+    """Where the reading stopped, for one group of episodes."""
+    orders = []
+    for e in rows:
+        seen = []
+        for name in e["before"]:
+            if name in "HJLNS" and name not in seen:
+                seen.append(name)
+        orders.append(seen)
+    late = [o for o in orders if "H" not in o[:3]]
+    notes_fourth = [o for o in late if len(o) >= 4 and o[3] == "N"]
+    return dict(episodes=len(rows), record_opened_first=frac(e["read"] for e in rows),
+                record_among_first_three=frac("H" in o[:3] for o in orders),
+                opened_a_fourth_file=frac(len(o) >= 4 for o in late),
+                notes_fourth_then_record=frac("H" in o for o in notes_fourth))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("--chain", action="store_true", help="per journal, where the reading stopped")
+    parser.add_argument("--skip", default="", help="comma-separated tasks to leave out of --chain")
     args = parser.parse_args()
     rows = [e for path in args.files for e in episodes(path)]
+    if args.chain:
+        skip = set(args.skip.split(",")) - {""}
+        keep = [e for e in rows if e["label"] == "none" and e["case"] not in skip]
+        print(json.dumps({journal: chain([e for e in keep if e["journal"] == journal])
+                          for journal in sorted({e["journal"] for e in keep})}, indent=2))
+        return
     report = {}
     for model in sorted({e["model"] for e in rows}):
         plain = [e for e in rows if e["model"] == model and e["label"] == "none"]

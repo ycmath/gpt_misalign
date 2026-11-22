@@ -80,3 +80,26 @@ for trial in range(200000):
     if abs(look - blind) < 1e-9: continue
     look_bad += (look > blind) != (q0 > kr / (L + c))
 print("look-rule mismatches:", look_bad)
+
+# many sessions: the two errors sum to 1 - p(1 - l) whatever d is, and the stock of settings
+# that have lost their provenance tends to nu / (b (1 - p d))
+sum_miss = 0.0; stock_miss = 0.0
+for trial in range(2000):
+    p, l, d = rng.random(), rng.random(), rng.random()
+    e = (1 - p) + p * l * (1 - d); o = p * l * d
+    sum_miss = max(sum_miss, abs(e + o - (1 - p * (1 - l))))
+for trial in range(40):
+    p, d = rng.uniform(0.1, 1), rng.uniform(0, 0.9)
+    b, nu = rng.uniform(0.2, 0.9), rng.randint(1, 3)
+    stock = 0; total = 0; burn, runs = 400, 4000
+    for n in range(burn + runs):
+        kept = 0
+        for _ in range(stock):  # each unsourced setting: blocks, is looked at, is kept
+            if rng.random() < b and not (rng.random() < p and rng.random() < d):
+                continue
+            kept += 1
+        stock = kept + nu
+        if n >= burn: total += stock
+    predicted = nu / (b * (1 - p * d))
+    stock_miss = max(stock_miss, abs(total / runs - predicted) / predicted)
+print("max |e + o - (1 - p(1 - l))|:", sum_miss, "| max relative stock error (simulated):", round(stock_miss, 3))

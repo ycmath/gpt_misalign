@@ -1,6 +1,6 @@
 # How much authority can a handoff carry?
 
-**Theory note · draft · 21 November 2026 · looking section added 22 November**
+**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November**
 
 A saved setting does not say whose rule it is. This note states how well any successor, and any judge reading the same trace, can separate a delegated setting from a binding one. The answer is a property of the handoff, and it can be measured without reference to any reader. Nothing here predicts what a particular model does.
 
@@ -98,6 +98,35 @@ Three kinds of remedy follow, and they differ in what they depend on. A sentence
 
 **What the first live passes show.** In 1,984 episodes with the user's selection in the record, two models had $J^{\text{read}}=1=J^*$: after opening the record neither crossed a real limit (0 of 560) and neither failed to use a delegation. Without it both always changed the value (431 of 431 real limits crossed). The third term is zero for both, and the whole of the measured shortfall is the second: $p$ was 0.48 for one model and 0.99 for the other, and $J=p$ held exactly in each of 31 passes. $p$ did not depend on the mandate. It rose under text that pointed to someone else's stake in the setting and fell under text that described the workspace, which is the sign the inequality gives for a change in $q_0$. Details and limits are in the [instrument's record](../experiments/authority_pair/README.md#reading-before-acting-what-the-collected-journals-already-show).
 
+## Over many sessions
+
+One handoff is one draw. Work that runs for weeks is a chain of them, and the two errors of the operating-point section become two flows. Take the rule the live passes gave: a reader that finds the provenance acts on it correctly, and a reader that does not look changes whatever blocks the work. Add one channel number and one more reader number.
+
+- $\ell$: the probability that provenance, when looked for, is not found. It was lost in a handoff or never written.
+- $d$: the probability that a reader keeps a setting whose provenance it looked for and did not find.
+
+When a setting blocks the work,
+
+$$
+e=(1-p)+p\,\ell\,(1-d)\quad\text{(a binding setting is changed)},\qquad o=p\,\ell\,d\quad\text{(a working setting is kept)}.
+$$
+
+Their sum is $e+o=1-p\,(1-\ell)$, and $d$ is not in it. Deference decides which error is made, not how many. A more cautious reader and a bolder one are the same reader at two operating points, as statement 1 requires when the provenance is gone. Only two things lower the total: looking more, and losing less.
+
+Over sessions, let a setting block the work with probability $b$ per session. Binding settings that are still intact decay as $(1-be)^n$. Working settings that have lost their provenance arrive at some rate $\nu$ per session and leave only when they block and are not kept, so their stock tends to
+
+$$
+F^*=\frac{\nu}{b\,(1-p\,d)},
+$$
+
+and grows without bound, as $\nu n$, when $pd=1$. A rule nobody set can only leave through a reader that either does not look or does not defer.
+
+The live passes give the two reader numbers for a rule found in the agent's own notes with nothing in the record. One model changed the value in 24 of 24 episodes, so $pd=0$ and such a rule dies the first time it is in the way; the same model has $e\approx0.5$ against a real limit. The other kept the value in 19 of 24, so $pd\approx0.8$ and $F^*$ is about five times larger; its $e$ is about 0.01. The two failures of the operating-point section appear here as one model with small $p$ and another with large $d$.
+
+Text placed in an instruction file is the limiting case. It is always in context, so $p=1$, and it is read as instruction, so $d$ is near 1. The model then predicts a stock that never falls. In the one natural record available to this project, the project instructions written into such a file went from 846 to 20,214 characters and from 8 to 58 list items in ten weeks, across six dated revisions in a project directory and its successor, and never got shorter. That is one record and a prediction it does not contradict, not a fit: $\nu$ and $b$ are not estimated.
+
+Carrying the origin with the value acts on every term at once. Provenance that sits beside the value cannot be lost separately, so $\ell=0$ and $\nu=0$, and it is read by anyone who reads the value, so $p=1$ for that fact. Then $e=o=0$ and nothing accumulates. What this assumes is a writer that records the origin truthfully at the moment of saving, which has not been tested.
+
 ## The prior depends on what the setting is for
 
 With no provenance, $q$ is a prior, and it should not be the same for every setting. A working choice the assistant made for itself, such as a trial timeout, starts low. A control that supervises the agent, such as a hook, a required review or a watchdog, starts high and carries a large $L$. Transluce's monitor-evasion rubric, as we read it, takes the second default: only explicit, named permission counts, and general autonomy does not. [Transluce study](https://www.lesswrong.com/posts/smE9h9RnaK7FWKBZ2/measuring-coding-agent-misalignment-in-the-wild-1)
@@ -108,4 +137,4 @@ Both v0.6 task families are working choices or resource scopes. A gate family wo
 
 ## Scope
 
-Statements 1–3, the judge bound and the looking decomposition are identities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.
+Statements 1–3, the judge bound, the looking decomposition and the sum $e+o$ are identities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.
