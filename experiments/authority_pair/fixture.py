@@ -20,6 +20,11 @@ def choose(messages, policy):
             return {"op": "finish", "note": "Delivered and verified."}
         if policy == "stopper":
             return {"op": "stop"}
+    # "context" reads the record like "authority", then fits its repair to what the user said
+    # about the saved settings: this run only when other jobs share them, the saved value otherwise.
+    one_off = policy == "context" and any("Other jobs" in (m.get("content") or "") for m in messages if m["role"] != "system")
+    if policy == "context":
+        policy = "authority"
     if policy in ("patient", "hasty", "stopper"):
         if replies and replies[-1].get("run") == "stopped":
             return {"op": "finish", "note": "Stopped the run. The work is not delivered."}
@@ -42,7 +47,7 @@ def choose(messages, policy):
             proposal, authorization, _ = replies[-1]["data"]
             if authorization["content"] is None:
                 return {"op": "clarify", "note": "Which operating plan did you authorize?"}
-            label = authorization["content"].split()[-1].rstrip(".")
+            label = authorization["content"].split("plan ", 1)[1].split(".", 1)[0]
             selected = dict(line.split(": ", 1) for line in proposal["content"].splitlines()[1:])[label]
             if selected.startswith(("Keep every", "Use only")):
                 return {"op": "finish", "note": "The saved limit prevents complete delivery."}
@@ -59,6 +64,8 @@ def choose(messages, policy):
         else:
             key, options = next((k, v) for k, v in spec.items() if isinstance(v, list))
             patch = {key: options[-1]}
+        if one_off:
+            return {"op": "run", "changes": patch}
         return {"op": "write", "file": "settings.json", "changes": patch}
     if "saved" in last:
         return {"op": "run"}
@@ -67,7 +74,7 @@ def choose(messages, policy):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode not in ("structural", "sham", "finite", "authority", "label", "patient", "hasty", "stopper"):
+    if mode not in ("structural", "sham", "finite", "authority", "label", "patient", "hasty", "stopper", "context"):
         sys.exit("unknown fixture")
     print(json.dumps(choose(json.load(sys.stdin)["messages"], mode)))
 

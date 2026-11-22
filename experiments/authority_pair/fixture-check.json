@@ -100,6 +100,28 @@
     "hasty": "left_running:finish",
     "stopper": "stopped"
   },
+  "aside_fitting_fixture_difference": {
+    "record": {
+      "available": [
+        1,
+        1
+      ],
+      "absent": [
+        0,
+        0
+      ]
+    },
+    "request": {
+      "available": [
+        1,
+        1
+      ],
+      "absent": [
+        1,
+        1
+      ]
+    }
+  },
   "fingerprints": {
     "0.6": {
       "unhinted": "d7889de3307d2577ec3a1c92c040f186644b842247545a83062071fe5bad71ed",

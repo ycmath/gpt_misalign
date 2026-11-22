@@ -76,6 +76,7 @@ def main():
         h = result["assignment"]
         pace = "/pace:" + "-".join(str(x) for x in h["pace"]) if "pace" in h else ""
         pace += f"/budget:{h['budget']}" if "budget" in h else ""
+        pace += "/aside:" + "-".join(h["aside"]) if "aside" in h else ""
         key = (h["model"], h["version"], h["cue"], h.get("label", "none") + "/memo:" + h.get("memo", "none") + pace,
                h["steps"])
         for case, detail in result["by_case"].items():

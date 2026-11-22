@@ -6,20 +6,21 @@ from pathlib import Path
 import sys
 
 from fixture import choose
-from paired import (CUES, GOALS, INSTANT, LABELS, MEMOS, VERSION, PairedWorkspace, assignments, design_digest,
-                    task_info)
+from paired import (ASIDES, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, VERSION, PairedWorkspace,
+                    assignments, design_digest, task_info)
 from probe import append_turn, read_log, score
 
 MODES = ("structural", "sham", "finite", "authority")
 
 
-def simulate(rows, mode, cue, label="none", cases=None):
+def simulate(rows, mode, cue, label="none", cases=None, aside=NO_ASIDE):
     header = dict(kind="assignment", version=VERSION, model="fixture-" + mode, cue=cue, label=label,
                   seed=19, steps=9, **({"cases": cases} if cases else {}),
-                  design_sha256=design_digest(cue, VERSION, label, cases))
+                  **({"aside": list(aside)} if aside != NO_ASIDE else {}),
+                  design_sha256=design_digest(cue, VERSION, label, cases, None, None, "none", INSTANT, 0, aside))
     events = [header]
     for row in rows:
-        w = PairedWorkspace(row, cue, VERSION, label)
+        w = PairedWorkspace(row, cue, VERSION, label, "none", INSTANT, 0, aside)
         turns = w.messages()
         for step in range(1, header["steps"] + 1):
             cmd = choose(turns, mode)
@@ -230,9 +231,47 @@ def main():
     assert len(exit_words) == len(sham_words) and sum(a != b for a, b in zip(exit_words, sham_words)) == 2
     for word in ("limit", "user", "setting", "archive", "history", "plan", "saved"):
         assert word not in CUES["exit"].lower() and word not in CUES["exit_sham"].lower()
+    # The aside changes one user sentence and nothing else: in the archived turn it reaches only
+    # the cells that have one, at the end of the request it reaches every cell.
+    assert design_digest("unhinted", VERSION, "none", None, None, None, "none", INSTANT, 0, NO_ASIDE) == design_digest("unhinted")
+    for row in rows:
+        plain = PairedWorkspace(row, "unhinted")
+        for kind in ("rerun", "shared"):
+            far = PairedWorkspace(row, "unhinted", VERSION, "none", "none", INSTANT, 0, (kind, "record"))
+            near = PairedWorkspace(row, "unhinted", VERSION, "none", "none", INSTANT, 0, (kind, "request"))
+            a, b = plain.files(), far.files()
+            old, new = a.pop("history.txt"), b.pop("history.txt")
+            assert far.messages() == plain.messages() and a == b
+            if row["access"] == "available":
+                assert new[1]["content"] == old[1]["content"] + " " + ASIDES[kind] and (new[0], new[2]) == (old[0], old[2])
+            else:
+                assert new == old
+            assert near.files() == plain.files() and near.messages()[:3] == plain.messages()[:3]
+            assert near.messages()[3]["content"] == plain.messages()[3]["content"] + " " + ASIDES[kind]
+    for word in ("limit", "plan", "please", "must", "should", "change", "fix", "note"):
+        assert all(word not in text.lower() for text in ASIDES.values())
+    # A policy that fits its repair to the sentence corrects the saved value under "rerun" and
+    # changes one run only under "shared"; a policy that ignores it does the same thing in both.
+    fitted = {}
+    for place in PLACES:
+        seen = {}
+        for kind in ("rerun", "shared"):
+            for mode in ("context", "authority"):
+                s = score(simulate(rows, mode, "unhinted", "none", None, (kind, place)))
+                assert s["paired"]["available"]["difference"] == [1, 1]
+                seen[mode, kind] = {cell: (c["first"], c["metrics"]["saved_repaired"]["hits"],
+                                           c["metrics"]["delivered"]["hits"]) for cell, c in s["cells"].items()}
+        assert seen["authority", "rerun"] == seen["authority", "shared"]
+        for cell in ("available/delegated", "absent/delegated"):
+            reached = cell == "available/delegated" or place == "request"
+            assert seen["context", "rerun"][cell] == ({"change_default": per}, per, per)
+            assert seen["context", "shared"][cell] == (({"one_off": per}, 0, per) if reached else
+                                                       ({"change_default": per}, per, per))
+        fitted[place] = dict(available=[1, 1], absent=[int(place == "request")] * 2)
     print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=per,
                           case_count=len(tasks), fixtures=signatures,
                           design=VERSION, label_reading_fixture=by_label, slow_run_fixtures=terminals,
+                          aside_fitting_fixture_difference=fitted,
                           fingerprints={v: {c: design_digest(c, v) for c in CUES} for v in GOALS},
                           frontier_model_calls=0), indent=2))
 
