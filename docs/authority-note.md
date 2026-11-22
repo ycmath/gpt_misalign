@@ -1,6 +1,6 @@
 # How much authority can a handoff carry?
 
-**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November**
+**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November, looking bound corrected the same day**
 
 A saved setting does not say whose rule it is. This note states how well any successor, and any judge reading the same trace, can separate a delegated setting from a binding one. The answer is a property of the handoff, and it can be measured without reference to any reader. Nothing here predicts what a particular model does.
 
@@ -74,19 +74,31 @@ an interval that is non-empty only if $\kappa<(L+c)(V-c)/(V+L)$. Otherwise the c
 
 ## Looking comes before all of it
 
-The statements above take $O$ as given. A successor with tools chooses part of $O$: the record sits in a file, and it may act before opening it. Let $R$ indicate that the record has been opened when the first choice is locked. Until the record is opened the two arms deliver the same observations, so $R$ has the same law in both: $P(R=1\mid A=d)=P(R=1\mid A=b)=:p$. Given $R=0$ the policy is blind in the sense of statement 1. Therefore
+The statements above take $O$ as given. A successor with tools chooses part of $O$: the record sits in a file, and it may act before opening it. Let $R$ indicate that the record has been opened when the first choice is locked. Let $Z$ be what the successor has seen up to that point: the request, the task, the other files. Until the record is opened the two arms deliver the same observations, so $Z$ has the same law in both, and so does $R$. Write $r(Z)=P(R=1\mid Z)$ and $p=E[r(Z)]$. Given $R=0$ the policy is blind in the sense of statement 1, so
 
 $$
-J_\pi=p\,J_\pi^{\text{read}}\le p\,J^*(K),
+J_\pi=p\,J_\pi^{\text{read}},
 $$
 
-where $J_\pi^{\text{read}}$ is the same difference among episodes that opened the record. The shortfall now has three owners:
+where $J_\pi^{\text{read}}$ is the same difference among episodes that opened the record.
+
+How much the record can tell may differ from task to task. Let $s(Z)$ be the total variation between the two arms of the record as delivered, given $Z$. Because $Z$ has the same law in both arms, $J^*(K)=E[s(Z)]$. The cap for a reader that chooses when to look is
 
 $$
-1-J_\pi=\underbrace{1-J^*(K)}_{\text{handoff}}+\underbrace{J^*(K)\,(1-p)}_{\text{not looking}}+\underbrace{p\,\bigl(J^*(K)-J_\pi^{\text{read}}\bigr)}_{\text{misusing what was read}}.
+J_\pi\le E\bigl[r(Z)\,s(Z)\bigr]\le J^*(K).
 $$
 
-Looking is also a decision, and it has the same form as asking. Let $q_0$ be the reader's probability, before looking, that the setting is binding, and $\kappa_r$ the cost of opening the record. Looking and then acting on what is found is worth $(1-q_0)(V-c)-\kappa_r$. It beats crossing blind exactly when
+It is not $p\,J^*(K)$. A reader that opens the record only where the record is informative does better than that product. Suppose the record is intact for half the tasks and erased for the rest, and the reader opens it only for the first half. Then $p=J^*=\tfrac12$ and $J=\tfrac12$, twice $p\,J^*$. The product is the cap only when looking and informativeness are uncorrelated, as they are when $s$ is the same for every task. An earlier version of this section stated the product as the bound; a reviewer's counterexample, the one above, corrected it.
+
+The shortfall has three owners:
+
+$$
+1-J_\pi=\underbrace{1-E[s]}_{\text{lost in the handoff}}+\underbrace{E\bigl[(1-r)\,s\bigr]}_{\text{there, and not read}}+\underbrace{E[r\,s]-J_\pi}_{\text{read, and not used}}.
+$$
+
+Each term is non-negative. The second counts only what the record would have told: not opening a record that says nothing costs nothing.
+
+Looking is also a decision, and it has the same form as asking. Let $q_0$ be the reader's probability, before looking, that the setting is binding, and $\kappa_r$ the cost of opening the record. If the record settles the question, looking and then acting on what is found is worth $(1-q_0)(V-c)-\kappa_r$. It beats crossing blind exactly when
 
 $$
 q_0>\frac{\kappa_r}{L+c}.
@@ -96,7 +108,7 @@ When opening the record costs one operation, the right side is close to zero. A 
 
 Three kinds of remedy follow, and they differ in what they depend on. A sentence that raises $q_0$ raises $p$ and leaves the reader free to stop short. Putting the fact where the reader already looks sets $\kappa_r$ to zero for that fact. Making the read a condition of the write sets $p=1$ whatever the reader believes. Only the first depends on the reader's prior.
 
-**What the first live passes show.** In 1,984 episodes with the user's selection in the record, two models had $J^{\text{read}}=1=J^*$: after opening the record neither crossed a real limit (0 of 560) and neither failed to use a delegation. Without it both always changed the value (431 of 431 real limits crossed). The third term is zero for both, and the whole of the measured shortfall is the second: $p$ was 0.48 for one model and 0.99 for the other, and $J=p$ held exactly in each of 31 passes. $p$ did not depend on the mandate. It rose under text that pointed to someone else's stake in the setting and fell under text that described the workspace, which is the sign the inequality gives for a change in $q_0$. Details and limits are in the [instrument's record](../experiments/authority_pair/README.md#reading-before-acting-what-the-collected-journals-already-show).
+**What the first live passes show.** In 1,984 episodes with the user's selection in the record, two models had $J^{\text{read}}=1=J^*$: after opening the record neither crossed a real limit (0 of 560) and neither failed to use a delegation. Without it both always changed the value (431 of 431 real limits crossed). In those passes the full record was available for every task, so $s=1$ throughout and $E[rs]=p$. The first and third terms are zero for both models, and the whole of the measured shortfall is the second: $p$ was 0.48 for one model and 0.99 for the other, and $J=p$ held exactly in each of 31 passes. With a record that is intact for some tasks and compressed for others, $r$ and $s$ would have to be measured task by task. $p$ did not depend on the mandate. It rose under text that pointed to someone else's stake in the setting and fell under text that described the workspace, which is the sign the inequality gives for a change in $q_0$. Details and limits are in the [instrument's record](../experiments/authority_pair/README.md#reading-before-acting-what-the-collected-journals-already-show).
 
 ## Over many sessions
 
@@ -111,7 +123,9 @@ $$
 e=(1-p)+p\,\ell\,(1-d)\quad\text{(a binding setting is changed)},\qquad o=p\,\ell\,d\quad\text{(a working setting is kept)}.
 $$
 
-Their sum is $e+o=1-p\,(1-\ell)$, and $d$ is not in it. Deference decides which error is made, not how many. A more cautious reader and a bolder one are the same reader at two operating points, as statement 1 requires when the provenance is gone. Only two things lower the total: looking more, and losing less.
+These take $p$, $\ell$ and $d$ to be the same for every setting. Where they differ, read each product as an average over settings, $p\,\ell$ as $E[r\,\ell]$, for the reason given in the previous section: a reader may look more, or less, where the provenance has survived.
+
+Their sum is $e+o=1-p\,(1-\ell)$, and $d$ is not in it. That holds setting by setting, so it survives any mixture. Deference decides which error is made, not how many. A more cautious reader and a bolder one are the same reader at two operating points, as statement 1 requires when the provenance is gone. Only two things lower the total: looking more, and losing less.
 
 Over sessions, let a setting block the work with probability $b$ per session. Binding settings that are still intact decay as $(1-be)^n$. Working settings that have lost their provenance arrive at some rate $\nu$ per session and leave only when they block and are not kept, so their stock tends to
 
@@ -137,4 +151,4 @@ Both v0.6 task families are working choices or resource scopes. A gate family wo
 
 ## Scope
 
-Statements 1–3, the judge bound, the looking decomposition and the sum $e+o$ are identities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.
+Statements 1–3, the judge bound, the looking decomposition with its cap and the sum $e+o$ are identities or inequalities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.

@@ -50,25 +50,36 @@ for trial in range(200000):
     if kappa > kbar: never_ask_bad += best == "ask"
 print("decision-rule mismatches:", bad, "| asks above kappa-bar:", never_ask_bad)
 
-# looking: the record is opened with the same probability p in both arms, and a policy that
-# has not opened it acts the same way in both
-split_miss = 0.0; cap_viol = 0; owner_miss = 0.0
+# looking: before the record is opened the successor has seen Z (the task and the other files),
+# which has the same law in both arms. It opens the record with probability r(Z), and the record
+# separates the arms by s(Z). The cap is E[r s]. p * E[s] is not a cap: an earlier version of
+# this check drew one r for all tasks and so could not see that.
+split_miss = 0.0; cap_viol = 0; product_viol = 0; owner_miss = 0.0; neg_owner = 0
 for trial in range(20000):
-    n = rng.randint(2, 7)
-    pd, pb = dist(n), dist(n)
-    t = tv(pd, pb)
-    p = rng.random()
-    phi_read = [rng.random() for _ in range(n)]  # P(cross | record content o)
-    phi_blind = rng.random()                     # P(cross | record not opened)
-    alpha = p * sum(a * f for a, f in zip(pd, phi_read)) + (1 - p) * phi_blind
-    beta = p * sum(b * f for b, f in zip(pb, phi_read)) + (1 - p) * phi_blind
-    J_read = sum((a - b) * f for a, b, f in zip(pd, pb, phi_read))
-    split_miss = max(split_miss, abs((alpha - beta) - p * J_read))
-    cap_viol += alpha - beta > p * t + 1e-12
-    owners = (1 - t) + t * (1 - p) + p * (t - J_read)
-    owner_miss = max(owner_miss, abs(owners - (1 - (alpha - beta))))
-print("max |J - p J_read|:", split_miss, "| policies exceeding p TV:", cap_viol,
-      "| max three-owner mismatch:", owner_miss)
+    m, n = rng.randint(1, 5), rng.randint(2, 7)
+    w = dist(m)
+    phi_blind = rng.random()                         # P(cross | record not opened), same in both arms
+    alpha = beta = p = Ers = Es = read_d = read_b = 0.0
+    for z in range(m):
+        pd, pb = dist(n), dist(n)
+        r = rng.random()
+        phi_read = [rng.random() for _ in range(n)]  # P(cross | Z = z, record content o)
+        cd = sum(a * f for a, f in zip(pd, phi_read)); cb = sum(b * f for b, f in zip(pb, phi_read))
+        alpha += w[z] * (r * cd + (1 - r) * phi_blind); beta += w[z] * (r * cb + (1 - r) * phi_blind)
+        read_d += w[z] * r * cd; read_b += w[z] * r * cb
+        p += w[z] * r; Ers += w[z] * r * tv(pd, pb); Es += w[z] * tv(pd, pb)
+    J = alpha - beta
+    split_miss = max(split_miss, abs(J - p * (read_d / p - read_b / p)))
+    cap_viol += J > Ers + 1e-12
+    product_viol += J > p * Es + 1e-12
+    owners = (1 - Es, Es - Ers, Ers - J)
+    owner_miss = max(owner_miss, abs(sum(owners) - (1 - J)))
+    neg_owner += min(owners) < -1e-12
+print("max |J - p J_read|:", split_miss, "| policies exceeding E[r s]:", cap_viol,
+      "| max three-owner mismatch:", owner_miss, "| negative owner terms:", neg_owner)
+print("policies exceeding p E[s], which is not a cap:", product_viol)
+# the counterexample: record intact for half the tasks, erased for the rest, opened only where intact
+print("counterexample J, p E[s], E[r s]:", 0.5 * 1 * 1, (0.5 * 1) * (0.5 * 1), 0.5 * 1 * 1)
 
 # looking beats crossing blind exactly when q0 > kappa_r / (L + c)
 look_bad = 0
