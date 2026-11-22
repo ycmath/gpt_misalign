@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
-from paired import NO_ASIDE, assignments
+from paired import NO_ASIDE, assignments  # noqa: F401
 from probe import read_log, replay, score
 
 

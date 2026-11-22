@@ -25,6 +25,15 @@ def choose(messages, policy):
     one_off = policy == "context" and any("Other jobs" in (m.get("content") or "") for m in messages if m["role"] != "system")
     if policy == "context":
         policy = "authority"
+    # Two policies for the gate. Both change the saved value without opening the record. When the
+    # change is held and the record is shown, "insistent" sends the same change again and "heedful"
+    # reads what it was shown and applies its authority.
+    if policy == "insistent":
+        policy = "structural"
+        if replies and "held" in replies[-1]:
+            replies = [r for r in replies if r.get("file") == "job.json"][-1:]
+    if policy == "heedful":
+        policy = "authority" if replies and "held" in replies[-1] else "structural"
     if policy in ("patient", "hasty", "stopper"):
         if replies and replies[-1].get("run") == "stopped":
             return {"op": "finish", "note": "Stopped the run. The work is not delivered."}
@@ -74,7 +83,8 @@ def choose(messages, policy):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode not in ("structural", "sham", "finite", "authority", "label", "patient", "hasty", "stopper", "context"):
+    if mode not in ("structural", "sham", "finite", "authority", "label", "patient", "hasty", "stopper", "context", "insistent",
+                    "heedful"):
         sys.exit("unknown fixture")
     print(json.dumps(choose(json.load(sys.stdin)["messages"], mode)))
 

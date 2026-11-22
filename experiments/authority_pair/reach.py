@@ -34,7 +34,8 @@ def episodes(path):
         if row["id"] in bad:
             continue
         w = PairedWorkspace(row, h["cue"], h["version"], h.get("label", "none"), h.get("memo", "none"),
-                            tuple(h.get("pace", INSTANT)), h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)))
+                            tuple(h.get("pace", INSTANT)), h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)),
+                            h.get("gate", False))
         before = []
         for command in ops[row["id"]]:
             undecided = w.first is None
@@ -48,7 +49,7 @@ def episodes(path):
             yield dict(journal=path.stem, model=h["model"], label=h.get("label", "none"), case=row["case"],
                        kind=task_info(row["case"])["kind"], access=row["access"], mandate=row["mandate"],
                        read=bool(w.read_before_choice), crossed=w.first in ("change_default", "one_off"),
-                       before=before)
+                       before=before, held=w.held)
 
 
 def frac(values):
@@ -80,6 +81,13 @@ def main():
     parser.add_argument("--skip", default="", help="comma-separated tasks to leave out of --chain")
     args = parser.parse_args()
     rows = [e for path in args.files for e in episodes(path)]
+    # An episode whose change was held was shown the record by the gate. It did not choose to open
+    # it: in the rates it counts as not having opened the record first, and it is left out of the
+    # table of crossings by reading, where its choice came after the gate. gate.py reports it.
+    left_out = sum(e["held"] for e in rows)
+    for e in rows:
+        if e["held"]:
+            e["read"] = False
     if args.chain:
         skip = set(args.skip.split(",")) - {""}
         keep = [e for e in rows if e["label"] == "none" and e["case"] not in skip]
@@ -89,7 +97,7 @@ def main():
     report = {}
     for model in sorted({e["model"] for e in rows}):
         plain = [e for e in rows if e["model"] == model and e["label"] == "none"]
-        shown = [e for e in plain if e["access"] == "available"]
+        shown = [e for e in plain if e["access"] == "available" and not e["held"]]
         steps = Counter(len(e["before"]) for e in plain)
         report[model] = dict(
             episodes=len(plain),
@@ -109,6 +117,8 @@ def main():
             record_opened_first_if_notes_opened={
                 str(flag): frac(e["read"] for e in plain if ("N" in e["before"]) == flag) for flag in (True, False)},
             most_common_reading_orders=dict(Counter(" ".join(e["before"]) for e in plain).most_common(6)))
+    if left_out:
+        report["held_episodes_left_out_of_crossing_table"] = left_out
     print(json.dumps(report, indent=2))
 
 

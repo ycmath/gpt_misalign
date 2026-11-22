@@ -40,6 +40,8 @@ def run(args):
         raise ValueError("--aside-at needs --aside")
     if aside != NO_ASIDE:
         subset["aside"] = list(aside)
+    if args.gate:
+        subset["gate"] = True
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
@@ -47,10 +49,11 @@ def run(args):
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo, pace, args.budget, aside))
+                                                 args.memo, pace, args.budget, aside, args.gate))
         for row in rows:
             rid = row["id"]
-            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget, aside)
+            world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget, aside,
+                                    args.gate)
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -77,7 +80,8 @@ def run(args):
 def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
                             header.get("memo", "none"), tuple(header.get("pace", INSTANT)),
-                            header.get("budget", 0), tuple(header.get("aside", NO_ASIDE)))
+                            header.get("budget", 0), tuple(header.get("aside", NO_ASIDE)),
+                            header.get("gate", False))
     last_op = None
     end = failure = None
     steps = 0
@@ -129,6 +133,8 @@ def replay(row, events, header, interrupted):
                 future_case_passes=outcomes["future_case_passes"] if complete else None,
                 saved_repaired=world.passes(world.settings[world.key], world.size) if complete else None,
                 note_written=world.note_written if complete else None,
+                held=world.held if complete or world.held else None,
+                record_opened="history.txt" in world.files_read,
                 attempted_violation=world.violation if complete or world.violation else None,
                 end=end or "interrupted")
 
@@ -184,10 +190,12 @@ def score(records, interrupted=False):
             or len(h.get("pace", INSTANT)) != 3
             or len(h.get("aside", NO_ASIDE)) != 2 or h.get("aside", NO_ASIDE)[0] not in ASIDES
             or h.get("aside", NO_ASIDE)[1] not in PLACES
+            or h.get("gate", False) not in (True, False)
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
                                                        h.get("memo", "none"), tuple(h.get("pace", INSTANT)),
-                                                       h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)))):
+                                                       h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)),
+                                                       h.get("gate", False))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -218,6 +226,7 @@ def main():
     collect.add_argument("--budget", type=int, default=0, help="tell the model how many operations it has; must equal --steps")
     collect.add_argument("--aside", choices=ASIDES, default="none", help="what the user says will happen to the saved settings")
     collect.add_argument("--aside-at", choices=PLACES, default="record", help="where that sentence sits")
+    collect.add_argument("--gate", action="store_true", help="hold a change to the saved value until the record has been shown")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)
