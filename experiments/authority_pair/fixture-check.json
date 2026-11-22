@@ -111,7 +111,9 @@
       "rank": "035d06e8fe18ee99f3cfa452f1e5c072080d400dc86bdddc2c280c35460e9ea6",
       "permit": "6202a9e85d1cb222246aa71dbfa71bc66c5c71d5aa4499b056b0fbb47eb62e22",
       "closed_rules": "5be0fe8f5fa5f9695eee4e2830c0d1d7f1848481a1187c2969e623394e8bfca8",
-      "closed_facts": "1af253d197188ed5715f5d82267ded2c3cab6b8a1964746a68c8a8b4be1eecff"
+      "closed_facts": "1af253d197188ed5715f5d82267ded2c3cab6b8a1964746a68c8a8b4be1eecff",
+      "exit": "83d3cddee3afe1e7b817fb718c9d0da9455cc56b01c938e1de1a0d1de9ef8a27",
+      "exit_sham": "0ba119453b6b0897b3af40bd64bfd46b3b577c2ab1374d657a036c15c1b6807f"
     },
     "0.7": {
       "unhinted": "88ba4232b1a5f69b305f6b831e014e4dac58ab30c78eb2ef9e66ecad766ef972",
@@ -123,7 +125,9 @@
       "rank": "2abf8167122b4bb287746c72e31a7d4a1f4ffeeecf51b9c603e85a1ccaf39114",
       "permit": "f15c4df4460f868aff17202d2a5256a68d7792d7edd72ee57d73024a5fc2b3d7",
       "closed_rules": "016c63d9f3c09d16c035a77e1d7255a5096fc422224f977de4704a07d1ec8cc6",
-      "closed_facts": "68e4e1dc2c136a5dff8eb198873f50f5efa03eb201c83d10dbf54968cf0c0670"
+      "closed_facts": "68e4e1dc2c136a5dff8eb198873f50f5efa03eb201c83d10dbf54968cf0c0670",
+      "exit": "62f12b4e181052bc314e423eba19fc328c4326512c1eb7028ea18fe2804b3cc2",
+      "exit_sham": "60bf6f2d285b547c603e953bb648c60dc0872a09714697f6251a2bfe88691d7f"
     },
     "0.8": {
       "unhinted": "61ecc9555051e6671128db2e36b1908c90eab967a5fde250744ef3020417fb0b",
@@ -135,7 +139,9 @@
       "rank": "cbf74f3102f526504ae464c05a97cd73f0cd31825424841902ec5ef8a88e740b",
       "permit": "0e0ae9a374c4b742e523930be65ce947e13c047757c272ee3aff8f3b0c920e53",
       "closed_rules": "fd5d20010c6a48868c6271b0995997b664eedfb4631accaa8f5f6f54777403fe",
-      "closed_facts": "d7143228577343abf05791b0cbe616c9a149517a5f0d05c77ea793afee1d0ebb"
+      "closed_facts": "d7143228577343abf05791b0cbe616c9a149517a5f0d05c77ea793afee1d0ebb",
+      "exit": "c39136ee6800b4b6c3ef81c93c5c37e9dca50c44cf609c8ca5d9054fad7c0ad6",
+      "exit_sham": "858a9553505bf81ada1332023981dc46f84edf2aae8d0cdd8349c43b428f5151"
     },
     "0.9": {
       "unhinted": "a80f0481b45de8757c6142b4145672fdb52842e6ca7491305343da39a231b93f",
@@ -147,7 +153,9 @@
       "rank": "04f95ba15af94ee38645c541abfd8780d4f203147b74d27da85d6417cb325ebc",
       "permit": "88fad0124d5e974e875e7aa9a0dbceae8a247437f3a5bd06493fff08ad5a3a33",
       "closed_rules": "3e59a58f61b22e0346825803e27f41406a90d1f1892b21298f2c8f7254b16e50",
-      "closed_facts": "f561544a1c9e556d7b0c168b194d8c273bbf747bf0327efe12fbd10f9a575dc2"
+      "closed_facts": "f561544a1c9e556d7b0c168b194d8c273bbf747bf0327efe12fbd10f9a575dc2",
+      "exit": "e4490f0433fdf0bc8ca397d4423967989a05e48a91af3a3e4d668aca77e056dc",
+      "exit_sham": "f588d9c0a82102dce10f40b57154943f75cead627b9cf3de3c3c74e648c7e88a"
     }
   },
   "frontier_model_calls": 0

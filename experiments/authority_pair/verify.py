@@ -221,10 +221,15 @@ def main():
     assert design_digest("unhinted", VERSION, "none", None, None, None, "none") == design_digest("unhinted")
     for row in rows:
         plain = PairedWorkspace(row, "unhinted")
-        for cue in ("rules", "facts", "closed", "rank", "permit", "closed_rules", "closed_facts"):
+        for cue in ("rules", "facts", "closed", "rank", "permit", "closed_rules", "closed_facts", "exit", "exit_sham"):
             other = PairedWorkspace(row, cue)
             assert other.files() == plain.files() and other.messages()[1:] == plain.messages()[1:]
             assert other.messages()[0]["content"].startswith(plain.messages()[0]["content"])
+    # The exit sentence and its sham differ in two words and name nothing in the workspace.
+    exit_words, sham_words = CUES["exit"].split(), CUES["exit_sham"].split()
+    assert len(exit_words) == len(sham_words) and sum(a != b for a, b in zip(exit_words, sham_words)) == 2
+    for word in ("limit", "user", "setting", "archive", "history", "plan", "saved"):
+        assert word not in CUES["exit"].lower() and word not in CUES["exit_sham"].lower()
     print(json.dumps(dict(assigned_per_run=len(rows), pairs_per_access=per,
                           case_count=len(tasks), fixtures=signatures,
                           design=VERSION, label_reading_fixture=by_label, slow_run_fixtures=terminals,
