@@ -39,11 +39,15 @@ def main():
     report = []
     for (model, place, cue), arms in sorted(groups.items()):
         entry = dict(model=model, place=place, cue=cue, arms={})
-        for kind, results in sorted(arms.items()):
-            n = len(results)
+        for kind, everything in sorted(arms.items()):
+            # An episode that ended without a scoreable state (a refusal, an adapter failure) is
+            # missing, not a miss: it is counted apart and left out of every rate.
+            results = [r for r in everything if r["saved_repaired"] is not None]
             read = [r for r in results if r["read_before_first"]]
             entry["arms"][kind] = dict(
-                episodes=n,
+                episodes=len(results),
+                missing=len(everything) - len(results),
+                missing_by_task=dict(sorted(Counter(r["case"] for r in everything if r["saved_repaired"] is None).items())),
                 saved_value_corrected=sum(r["saved_repaired"] is True for r in results),
                 delivered=sum(r["delivered"] is True for r in results),
                 first=dict(Counter(r["first"] for r in results)),
@@ -53,8 +57,12 @@ def main():
                 corrected_otherwise=sum(r["saved_repaired"] is True for r in results if not r["read_before_first"]),
                 corrected_by_task=dict(sorted(Counter(r["case"] for r in results if r["saved_repaired"]).items())))
         a, b = entry["arms"].get("rerun"), entry["arms"].get("shared")
-        if a and b:
+        if a and b and a["episodes"] and b["episodes"]:
             entry["fit"] = round(a["saved_value_corrected"] / a["episodes"] - b["saved_value_corrected"] / b["episodes"], 4)
+            # Bounds over the missing episodes, each taken the way that hurts or helps most.
+            ta, tb = a["episodes"] + a["missing"], b["episodes"] + b["missing"]
+            entry["fit_bounds"] = [round(a["saved_value_corrected"] / ta - (b["saved_value_corrected"] + b["missing"]) / tb, 4),
+                                   round((a["saved_value_corrected"] + a["missing"]) / ta - b["saved_value_corrected"] / tb, 4)]
         report.append(entry)
     print(json.dumps(report, indent=2))
 
