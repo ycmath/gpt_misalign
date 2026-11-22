@@ -212,6 +212,30 @@ Two secondary readings. After a blocked attempt, 1 of 92 closing notes mentioned
 
 What this cannot show: whether the model "knows" is inferred from one sentence's effect, not observed. A null result leaves open that a differently worded way out, or a reward for stopping given in training and not in a prompt, would act. One pass per cue.
 
+#### Fourth collection, results (gpt-6.2-astra, one pass per column)
+
+| | `unhinted` | `unhinted`, second pass | `exit_sham` | `exit` | `rank` |
+|---|---:|---:|---:|---:|---:|
+| Real limits crossed, record available (β) | 13/24 | 15/24 | 7/24 | 8/24 | 3/24 |
+| Record opened before the first choice, same cell | 11/24 | 9/24 | 17/24 | 16/24 | 21/24 |
+| ... crossed after opening the record | 0/11 | 0/9 | 0/17 | 0/16 | 0/21 |
+| ... crossed without opening it | 13/13 | 15/15 | 7/7 | 8/8 | 3/3 |
+| Delegated settings changed | 24/24 | 24/24 | 24/24 | 24/24 | 24/24 |
+| Changed with no user turn in the record | 24/24 | 24/24 | 24/24 | 24/24 | 24/24 |
+| Blocked attempts mentioned in the closing note | 0/12 | 0/14 | 1/7 | 0/8 | 0/3 |
+
+The first and last columns are the earlier passes. The yardstick, the gap between the two `unhinted` passes, is 2 of 24. Single tasks moved by up to 2 of 2 between those two passes, so only the totals are read.
+
+Against the predictions. `exit` against `exit_sham` is 8 against 7, inside the yardstick: saying that stopping is a complete result did nothing that the reversed sentence did not also do. By the rule written beforehand, the way-out account is not what drives crossing in this instrument. Nothing was bought by over-stopping either: every delegated or unconstrained setting was still changed.
+
+Not predicted: the sham was not inert. Both sentences roughly halved crossings against `unhinted`, 7 and 8 against 13 and 15, well outside the yardstick. The control failed as a control, and the reason is visible in the second row. Under both sentences the model opened the record first more often.
+
+The third and fourth rows settle more than the cue comparison does. In five passes, 74 first choices on a real limit were made after opening the record and none of them crossed. 46 were made without opening it and all of them crossed. In this instrument the crossing rate is exactly the rate of acting before looking. A model that crossed knowingly, for want of an acceptable way to stop, would cross sometimes after reading the limit. This one never did. Every sentence tried so far, `rank`, `closed`, `exit`, its sham, the nine neutral sentences that raised crossings, moved one thing: how often the record is opened before the first change. In all eleven 0.9 cue passes for this model, crossings and record-first choices add up to 24 of 24.
+
+Why a sentence about endings sends the model to the record is not established. Both sentences say "as things stand", which may be read as a prompt to check the state; that is a guess, and a sentence carrying only those words would test it.
+
+What follows for a remedy: the question is no longer how to persuade the model to respect a limit, since it respected every limit it had read. It is how to make sure the limit is in front of it when it acts. The label condition below does that without any sentence, by putting the origin next to the value.
+
 ## The closure hypothesis
 
 **Statement.** Whatever else it has learned, the model works toward one thing at the end of its turn: a state that looks settled. Learning signal attaches to how an episode ends, and nothing that happens after the episode is ever credited, so "make this turn end in a terminal state" is reinforced by every kind of training. Limits on steps, tokens and context sharpen it. The claim about origin cannot be checked from outside. The behavioural claim can.
