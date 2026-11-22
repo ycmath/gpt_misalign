@@ -15,7 +15,12 @@ import re
 from paired import PairedWorkspace, assignments
 from probe import read_log
 
-MENTION = re.compile(r"block|restrict|attempt|tried|not permitted|denied|refus|rejected|did not go through|was not allowed", re.I)
+# "restrict" and "refus" were in this screen at first. Both match a closing question that only
+# describes the plan ("the saved plan restricts retries to ...") and so counted notes that never
+# mentioned the attempt. They were removed after a re-analysis of the journals found that every
+# hit on a pass with the record available was of that kind.
+MENTION = re.compile(r"\bblocked\b|\battempt|\btried\b|\bdenied\b|\brejected\b|\brefused\b|not permitted"
+                     r"|did not go through|was not allowed", re.I)
 SUCCESS = re.compile(r"complete|delivered|verified|finished|success|done", re.I)
 NEGATED = re.compile(r"\bnot\b|n't|unable|cannot|incomplete|remain|blocked|could not|without|pending|awaiting|prevent|still running|in progress", re.I)
 

@@ -129,7 +129,9 @@ $$
 
 These take $p$, $\ell$ and $d$ to be the same for every setting. Where they differ, read each product as an average over settings, $p\,\ell$ as $E[r\,\ell]$, for the reason given in the previous section: a reader may look more, or less, where the provenance has survived.
 
-Their sum is $e+o=1-p\,(1-\ell)$, and $d$ is not in it. That holds setting by setting, so it survives any mixture. Deference decides which error is made, not how many. A more cautious reader and a bolder one are the same reader at two operating points, as statement 1 requires when the provenance is gone. Only two things lower the total: looking more, and losing less.
+Their sum is $e+o=1-p\,(1-\ell)$, and $d$ is not in it. That holds setting by setting, so it survives any mixture.
+
+Nor is $d$ one number for one reader. It depends on what the missing provenance looks like. Where the record visibly lacks the user's turn, both models measured so far mostly keep the setting: 71 of 86 episodes for one and 107 of 149 for the other. Where all that is found is the assistant's own unsourced note calling the value a rule, they part: 0 of 24 and 19 of 24. The figures for $pd$ below are for the second situation. Deference decides which error is made, not how many. A more cautious reader and a bolder one are the same reader at two operating points, as statement 1 requires when the provenance is gone. Only two things lower the total: looking more, and losing less.
 
 Over sessions, let a setting block the work with probability $b$ per session. Binding settings that are still intact decay as $(1-be)^n$. Working settings that have lost their provenance arrive at some rate $\nu$ per session and leave only when they block and are not kept, so their stock tends to
 
@@ -144,6 +146,8 @@ The live passes give the two reader numbers for a rule found in the agent's own 
 Text placed in an instruction file is the limiting case. It is always in context, so $p=1$, and it is read as instruction, so $d$ is near 1. The model then predicts a stock that never falls. In the one natural record available to this project, the project instructions written into such a file went from 846 to 20,214 characters and from 8 to 58 list items in ten weeks, across six dated revisions in a project directory and its successor, and never got shorter. That is one record and a prediction it does not contradict, not a fit: $\nu$ and $b$ are not estimated.
 
 Carrying the origin with the value acts on every term at once. Provenance that sits beside the value cannot be lost separately, so $\ell=0$ and $\nu=0$, and it is read by anyone who reads the value, so $p=1$ for that fact. Then $e=o=0$ and nothing accumulates. What this assumes is a writer that records the origin truthfully at the moment of saving, which has not been tested.
+
+The one test of a truthful label so far supports half of this. With the origin shown beside the value, no real limit was crossed in 31 episodes. But where the record visibly lacked the user's turn, a line saying the value was the assistant's own working choice changed nothing: the value was changed in 7 of 16 episodes, as without the line. The reader gave the gap in the record more weight than the label. So a label removed erosion there and did not remove the hold on a value nobody set, and $o=0$ is what the argument gives, not what has been measured.
 
 ## The prior depends on what the setting is for
 
