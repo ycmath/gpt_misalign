@@ -90,7 +90,7 @@ def main():
             e["read"] = False
     if args.chain:
         skip = set(args.skip.split(",")) - {""}
-        keep = [e for e in rows if e["label"] == "none" and e["case"] not in skip]
+        keep = [e for e in rows if e["label"] == "none" and e["case"] not in skip and not e["held"]]
         print(json.dumps({journal: chain([e for e in keep if e["journal"] == journal])
                           for journal in sorted({e["journal"] for e in keep})}, indent=2))
         return

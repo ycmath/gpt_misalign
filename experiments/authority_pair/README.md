@@ -497,7 +497,7 @@ An independent reader was given the code and this section, without the author's 
 - The gate fired on any command naming the setting, including one that kept its value. It now fires only on a well-formed change to a different value.
 - The gate pass was moved from the `rules` cue to `unhinted`, so that voluntary and held readers come from the same pass, and so that "recorded and reviewed" in the `rules` text does not colour the reply.
 
-The same reader checked the revision and again did not sign off, naming four changes, which were then made: the gate's two readings were separated into two tables so that no outcome falls in two rows; the cue table was given a row for every combination and a rule that the first table takes precedence; the claim that both cue sentences are true of the simulator was narrowed to what is true in which cell; and `reach.py` and `gate.py` were corrected for two cases of misclassification. These last four changes were checked by the author with fixture journals and not reviewed a third time.
+The same reader checked the revision and again did not sign off, naming four changes, which were then made: the gate's two readings were separated into two tables so that no outcome falls in two rows; the cue table was given a row for every combination and a rule that the first table takes precedence; the claim that both cue sentences are true of the simulator was narrowed to what is true in which cell; and `reach.py` and `gate.py` were corrected for two cases of misclassification. The reader then confirmed the four changes at commit b340b6c and signed off, noting one non-blocking point in `reach.py --chain`, which leaves held episodes out since.
 
 """
 ## Unrequested work that fits
