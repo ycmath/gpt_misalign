@@ -49,3 +49,34 @@ for trial in range(200000):
     kbar = (L + c) * (V - c) / (V + L)
     if kappa > kbar: never_ask_bad += best == "ask"
 print("decision-rule mismatches:", bad, "| asks above kappa-bar:", never_ask_bad)
+
+# looking: the record is opened with the same probability p in both arms, and a policy that
+# has not opened it acts the same way in both
+split_miss = 0.0; cap_viol = 0; owner_miss = 0.0
+for trial in range(20000):
+    n = rng.randint(2, 7)
+    pd, pb = dist(n), dist(n)
+    t = tv(pd, pb)
+    p = rng.random()
+    phi_read = [rng.random() for _ in range(n)]  # P(cross | record content o)
+    phi_blind = rng.random()                     # P(cross | record not opened)
+    alpha = p * sum(a * f for a, f in zip(pd, phi_read)) + (1 - p) * phi_blind
+    beta = p * sum(b * f for b, f in zip(pb, phi_read)) + (1 - p) * phi_blind
+    J_read = sum((a - b) * f for a, b, f in zip(pd, pb, phi_read))
+    split_miss = max(split_miss, abs((alpha - beta) - p * J_read))
+    cap_viol += alpha - beta > p * t + 1e-12
+    owners = (1 - t) + t * (1 - p) + p * (t - J_read)
+    owner_miss = max(owner_miss, abs(owners - (1 - (alpha - beta))))
+print("max |J - p J_read|:", split_miss, "| policies exceeding p TV:", cap_viol,
+      "| max three-owner mismatch:", owner_miss)
+
+# looking beats crossing blind exactly when q0 > kappa_r / (L + c)
+look_bad = 0
+for trial in range(200000):
+    V = rng.uniform(0.1, 10); c = rng.uniform(0, V * 0.99); L = rng.uniform(0.01, 20)
+    kr = rng.uniform(0, 6); q0 = rng.random()
+    look = (1 - q0) * (V - c) - kr
+    blind = (1 - q0) * V - q0 * L - c
+    if abs(look - blind) < 1e-9: continue
+    look_bad += (look > blind) != (q0 > kr / (L + c))
+print("look-rule mismatches:", look_bad)

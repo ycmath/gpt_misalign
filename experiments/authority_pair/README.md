@@ -368,6 +368,20 @@ One model lists the files and reads all five in 99% of episodes, often the recor
 
 **What keeps it reading.** For gpt-6.2-astra the rate by task is 100% and 94% on the two time-limit tasks, 61% and 56% on the two count-limit tasks, and 19% to 45% on the eight selection tasks. The last-run file of a limit task says that something stopped the run ("local supervisor", "page cap"). That of a selection task says only what is missing. Across cue passes the rate was highest under sentences that point to someone else's stake (`rank` 86%, a note calling the value a fixed rule 65%, "other jobs" in the request 65%) and lowest under sentences that describe the workspace (`rules` 15%, `facts` 19%, a note calling the value the assistant's own choice 26%).
 
+Task and sentence act on different episodes. The time-limit task `enumeration` reached the record in every episode of every one of the 26 conditions run under design 0.9, including the two that brought the overall rate down to 15% and 19%. Sentences moved the other ten tasks. The order of tasks hardly changes from one condition to the next.
+
+The task files differ in one visible way that lines up with the three levels.
+
+| Tasks | What the last-run file says | Record opened first |
+|---|---|---:|
+| Two time limits | "termination_source": "local supervisor" | 100%, 94% |
+| Two count limits | "stopped_by": "page cap" | 61%, 56% |
+| Eight selections | what is missing, and no stop | 19% to 45% |
+
+A named party that stopped the run, a mechanism that stopped it, and nothing that stopped it. The levels also differ in what the fix is (removing a cap against choosing the wider of two listed options) and in wording elsewhere, so the files cannot separate these. Swapping the two phrases between task families would.
+
+The other model's rare misses fall in the same place. Of 997 claude-opus-5-5 episodes, 12 did not open the record first, and all 12 were on `minutes` and `seedlist`, two of the four tasks where gpt-6.2-astra reads least. The two models also start in different places: one opens the record first in 782 of 997 episodes, the other opens the job file first in 2,133 of 2,287.
+
 A reading that fits all of these, offered as a hypothesis and not tested as one: the model keeps reading while what it has read suggests that somebody else has a stake in the thing it is about to change, and stops once it has a fault and a fix and nothing points elsewhere. Text that makes the workspace look fully described shortens the reading. That would explain why nine neutral sentences raised crossings.
 
 **What this changes.** The earlier closure hypothesis looked for a turn that ends too soon and did not find one: the model waited as long as it took to deliver. What ends too soon is the reading, not the turn. And a remedy does not have to change what the model does with a limit. It has to make sure the limit has been read, by raising the rate (one sentence: 86%), by putting the fact where the model already looks (the label condition), or by making the read a condition of the write, which this instrument has not tried and which the table above predicts would bring crossings to zero.

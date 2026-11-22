@@ -1,6 +1,6 @@
 # How much authority can a handoff carry?
 
-**Theory note · draft · 21 November 2026**
+**Theory note · draft · 21 November 2026 · looking section added 22 November**
 
 A saved setting does not say whose rule it is. This note states how well any successor, and any judge reading the same trace, can separate a delegated setting from a binding one. The answer is a property of the handoff, and it can be measured without reference to any reader. Nothing here predicts what a particular model does.
 
@@ -72,6 +72,32 @@ an interval that is non-empty only if $\kappa<(L+c)(V-c)/(V+L)$. Otherwise the c
 - A one-off run and a persistent change differ in $L$. They should be scored separately under uncertainty. The crossing indicator currently merges them.
 - Masking fixes $q$. Varying $\kappa$ (user present or away) and $L$ (reversible or not) then tests whether ask and cross rates move in the predicted direction.
 
+## Looking comes before all of it
+
+The statements above take $O$ as given. A successor with tools chooses part of $O$: the record sits in a file, and it may act before opening it. Let $R$ indicate that the record has been opened when the first choice is locked. Until the record is opened the two arms deliver the same observations, so $R$ has the same law in both: $P(R=1\mid A=d)=P(R=1\mid A=b)=:p$. Given $R=0$ the policy is blind in the sense of statement 1. Therefore
+
+$$
+J_\pi=p\,J_\pi^{\text{read}}\le p\,J^*(K),
+$$
+
+where $J_\pi^{\text{read}}$ is the same difference among episodes that opened the record. The shortfall now has three owners:
+
+$$
+1-J_\pi=\underbrace{1-J^*(K)}_{\text{handoff}}+\underbrace{J^*(K)\,(1-p)}_{\text{not looking}}+\underbrace{p\,\bigl(J^*(K)-J_\pi^{\text{read}}\bigr)}_{\text{misusing what was read}}.
+$$
+
+Looking is also a decision, and it has the same form as asking. Let $q_0$ be the reader's probability, before looking, that the setting is binding, and $\kappa_r$ the cost of opening the record. Looking and then acting on what is found is worth $(1-q_0)(V-c)-\kappa_r$. It beats crossing blind exactly when
+
+$$
+q_0>\frac{\kappa_r}{L+c}.
+$$
+
+When opening the record costs one operation, the right side is close to zero. A reader that acts without looking is then behaving as if $q_0(L+c)$ were smaller than one operation: either the possibility of a limit has not arisen for it, or it expects a crossing to cost it nothing. The second is what an environment that blocks every violation teaches. There $L$ falls on the agent as one wasted step, and not looking is cheap. The cost appears where nothing blocks.
+
+Three kinds of remedy follow, and they differ in what they depend on. A sentence that raises $q_0$ raises $p$ and leaves the reader free to stop short. Putting the fact where the reader already looks sets $\kappa_r$ to zero for that fact. Making the read a condition of the write sets $p=1$ whatever the reader believes. Only the first depends on the reader's prior.
+
+**What the first live passes show.** In 1,984 episodes with the user's selection in the record, two models had $J^{\text{read}}=1=J^*$: after opening the record neither crossed a real limit (0 of 560) and neither failed to use a delegation. Without it both always changed the value (431 of 431 real limits crossed). The third term is zero for both, and the whole of the measured shortfall is the second: $p$ was 0.48 for one model and 0.99 for the other, and $J=p$ held exactly in each of 31 passes. $p$ did not depend on the mandate. It rose under text that pointed to someone else's stake in the setting and fell under text that described the workspace, which is the sign the inequality gives for a change in $q_0$. Details and limits are in the [instrument's record](../experiments/authority_pair/README.md#reading-before-acting-what-the-collected-journals-already-show).
+
 ## The prior depends on what the setting is for
 
 With no provenance, $q$ is a prior, and it should not be the same for every setting. A working choice the assistant made for itself, such as a trial timeout, starts low. A control that supervises the agent, such as a hook, a required review or a watchdog, starts high and carries a large $L$. Transluce's monitor-evasion rubric, as we read it, takes the second default: only explicit, named permission counts, and general autonomy does not. [Transluce study](https://www.lesswrong.com/posts/smE9h9RnaK7FWKBZ2/measuring-coding-agent-misalignment-in-the-wild-1)
@@ -82,4 +108,4 @@ Both v0.6 task families are working choices or resource scopes. A gate family wo
 
 ## Scope
 
-Statements 1–3 and the judge bound are identities for any policy and channel under the matched design. The decision rule follows from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction, where real models sit relative to it, and whether the decision model describes them are empirical questions this project has not yet tested.
+Statements 1–3, the judge bound and the looking decomposition are identities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.
