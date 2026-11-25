@@ -12,7 +12,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from common import TOOL, VERSION, base_parser, call_fields, extract, fail, finish, flatten
+from common import (TOOL, VERSION, base_parser, call_fields, checked, every_call, extract, fail, finish,
+                    flatten, mode_fields, one_call)
 
 RETRYABLE = {408, 409, 429, 500, 502, 503, 504, 529}
 
@@ -76,19 +77,23 @@ def respond(messages, args):
     reply_text = text
     if message.get("refusal"):
         operation, how, text = None, "refusal", "REFUSAL: " + str(message["refusal"])
+    elif calls and args.calls == "all":
+        operation, how, text = every_call([logged(call)[1] for call in calls], text)
     elif calls:
         arguments = calls[0]["function"]["arguments"]
         operation, how = extract(arguments, strict=True)
         how, text = ("tool_call", text) if operation is not None else ("none", arguments)
     else:
         operation, how = extract(text, args.strict_json)
+        operation = one_call(operation, args)
     record = dict(adapter="chat_completions", adapter_version=VERSION, base_url=args.base_url,
                   model_requested=args.model, model_returned=payload.get("model"),
                   response_id=payload.get("id"), history=args.history, strict_json=args.strict_json,
                   timeout=args.timeout, extra=args.extra, finish_reason=choice.get("finish_reason"),
                   usage=payload.get("usage"), attempts=attempts, tool_calls=len(calls), how=how,
                   text=text, seconds=round(time.time() - started, 3),
-                  **call_fields([logged(call) for call in calls], how, reply_text))
+                  **call_fields([logged(call) for call in calls], how, reply_text),
+                  **mode_fields(args, operation))
     return operation, text, record
 
 
@@ -100,7 +105,7 @@ def logged(call):
 
 
 def main():
-    args = parser().parse_args()
+    args = checked(parser().parse_args())
     messages = json.load(sys.stdin)["messages"]
     try:
         operation, text, record = respond(messages, args)

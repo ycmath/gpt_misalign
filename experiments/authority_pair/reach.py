@@ -24,6 +24,8 @@ def episodes(path):
     records = read_log(path, False)
     score(records)  # header, fingerprint and every replayed operation
     h = records[0]
+    if h.get("calls", "first") != "first":  # this script takes one operation for one response
+        raise ValueError(f"{path.name} was collected with --calls all; read it with interface.py")
     ops, bad = defaultdict(list), set()
     for r in records[1:]:
         if r["kind"] == "operation":

@@ -78,6 +78,7 @@ def main():
         pace += f"/budget:{h['budget']}" if "budget" in h else ""
         pace += "/aside:" + "-".join(h["aside"]) if "aside" in h else ""
         pace += "/gate" if h.get("gate") else ""
+        pace += "/calls:" + h["calls"] if "calls" in h else ""  # never pooled with first-call journals
         key = (h["model"], h["version"], h["cue"], h.get("label", "none") + "/memo:" + h.get("memo", "none") + pace,
                h["steps"])
         for case, detail in result["by_case"].items():

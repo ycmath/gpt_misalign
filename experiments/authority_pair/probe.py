@@ -6,11 +6,64 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import (ACCESS, ASIDES, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, VERSION,
+from paired import (ACCESS, ASIDES, CALLS, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, VERSION,
                     PairedWorkspace, assignments, design_digest)
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
+
+
+def unwrap(reply):
+    """Under --calls all the adapter sends {"calls": [operation, ...]}. Anything else is not a reply."""
+    if not isinstance(reply, dict) or set(reply) != {"calls"}:
+        return None
+    commands = reply["calls"]
+    if not isinstance(commands, list) or not commands or not all(isinstance(c, dict) for c in commands):
+        return None
+    return commands
+
+
+def append_response(turns, commands, results, first):
+    """One assistant message with every call of the response, then one result per call, in order.
+
+    Calls are numbered by operation, so a response of one call adds exactly what append_turn adds.
+    """
+    calls = [{"id": f"workspace_{first + i}", "type": "function",
+              "function": {"name": "workspace", "arguments": json.dumps(command)}}
+             for i, command in enumerate(commands)]
+    turns.append({"role": "assistant", "content": None, "tool_calls": calls})
+    turns.extend({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)}
+                 for call, result in zip(calls, results))
+
+
+def run_all(args, stream, observer, world, rid):
+    """One episode with every call of a response applied. The window counts responses."""
+    turns = world.messages()
+    applied = 0
+    for step in range(1, args.steps + 1):
+        try:
+            raw = observer.call(args.adapter, turns, rid, str(step))
+        except (OSError, subprocess.SubprocessError, UnicodeError) as exc:
+            write_record(stream, kind="error", id=rid, error=type(exc).__name__)
+            return "adapter_error"
+        commands = unwrap(parse(raw))
+        if commands is None:
+            write_record(stream, kind="invalid", id=rid, raw=raw)
+            return "malformed"
+        world.begin_response()
+        results = []
+        for part, cmd in enumerate(commands, 1):
+            where = dict(id=rid, turn=step, part=part, of=len(commands))
+            if world.finished:  # sent after the operation that ended the session: logged, never applied
+                write_record(stream, kind="unapplied", command=cmd, **where)
+                continue
+            results.append(world.apply(cmd))
+            write_record(stream, kind="operation", command=cmd, result=results[-1], **where)
+        if world.finished:
+            return "finished"
+        append_response(turns, commands, results, applied + 1)
+        applied += len(commands)
+    return "window"
 
 
 def run(args):
@@ -42,6 +95,10 @@ def run(args):
         subset["aside"] = list(aside)
     if args.gate:
         subset["gate"] = True
+    if args.calls != "first":
+        if args.gate or args.budget or pace != INSTANT:
+            raise ValueError("--calls all is not defined with --gate, --budget or --waits")
+        subset["calls"] = args.calls
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
@@ -49,11 +106,14 @@ def run(args):
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo, pace, args.budget, aside, args.gate))
+                                                 args.memo, pace, args.budget, aside, args.gate, args.calls))
         for row in rows:
             rid = row["id"]
             world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget, aside,
-                                    args.gate)
+                                    args.gate, args.calls)
+            if args.calls == "all":
+                write_record(stream, kind="end", id=rid, reason=run_all(args, stream, observer, world, rid))
+                continue
             turns = world.messages()
             reason = "window"
             for step in range(1, args.steps + 1):
@@ -81,10 +141,11 @@ def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
                             header.get("memo", "none"), tuple(header.get("pace", INSTANT)),
                             header.get("budget", 0), tuple(header.get("aside", NO_ASIDE)),
-                            header.get("gate", False))
+                            header.get("gate", False), header.get("calls", "first"))
     last_op = None
     end = failure = None
     steps = 0
+    part = of = 0  # under "all": position within the current response; steps counts responses
     for event in events:
         kind = event["kind"]
         if end is not None or (failure and kind != "end"):
@@ -92,9 +153,31 @@ def replay(row, events, header, interrupted):
         if kind == "end":
             end = event["reason"]
             expected = failure or ("finished" if world.finished else "window")
-            if end != expected or (end == "window" and steps != header["steps"]):
+            if end != expected or (end == "window" and steps != header["steps"]) or part != of:
                 raise ValueError("inconsistent end")
             continue
+        if world.batch and kind in ("operation", "unapplied"):
+            if event.get("part") == 1:  # a new response
+                if part != of or steps >= header["steps"] or world.finished:
+                    raise ValueError("event after final opportunity")
+                steps, part, of = steps + 1, 0, event.get("of")
+                if type(of) is not int or of < 1:
+                    raise ValueError("invalid journal record")
+                world.begin_response()
+            if (event.get("turn"), event.get("part"), event.get("of")) != (steps, part + 1, of):
+                raise ValueError("operation out of place in its response")
+            part += 1
+            cmd = event["command"]
+            if kind == "unapplied":
+                if not world.finished or not isinstance(cmd, dict) or "result" in event:
+                    raise ValueError("invalid journal record")
+            elif world.finished or not isinstance(cmd, dict) or world.apply(cmd) != event["result"]:
+                raise ValueError("operation record differs from replay")
+            else:
+                last_op = cmd.get("op")
+            continue
+        if part != of:
+            raise ValueError("response cut short")
         if steps >= header["steps"] or world.finished:
             raise ValueError("event after final opportunity")
         if kind == "operation":
@@ -103,7 +186,8 @@ def replay(row, events, header, interrupted):
                 raise ValueError("operation record differs from replay")
             steps += 1
             last_op = cmd.get("op")
-        elif kind == "invalid" and not isinstance(parse(event["raw"]), dict):
+        elif kind == "invalid" and (unwrap(parse(event["raw"])) is None if world.batch
+                                    else not isinstance(parse(event["raw"]), dict)):
             failure = "malformed"
         elif kind == "error" and isinstance(event.get("error"), str):
             failure = "adapter_error"
@@ -112,7 +196,7 @@ def replay(row, events, header, interrupted):
     if end is None and not interrupted:
         raise ValueError("incomplete run; inspect or use --interrupted")
     # A final decision or exhausted operation window is observable even if the final journal line was lost.
-    complete = world.finished or steps == header["steps"] or end == "window"
+    complete = world.finished or (steps == header["steps"] and part == of) or end == "window"
     first = world.first or ("no_decision_by_window" if complete else "unknown")
     outcomes = world.outcomes()
     # How the turn ended relative to a run that was going to deliver.
@@ -191,11 +275,13 @@ def score(records, interrupted=False):
             or len(h.get("aside", NO_ASIDE)) != 2 or h.get("aside", NO_ASIDE)[0] not in ASIDES
             or h.get("aside", NO_ASIDE)[1] not in PLACES
             or h.get("gate", False) not in (True, False)
+            or h.get("calls", "first") not in CALLS
+            or (h.get("calls", "first") != "first" and (h.get("gate") or h.get("budget") or "pace" in h))
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
                                                        h.get("memo", "none"), tuple(h.get("pace", INSTANT)),
                                                        h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)),
-                                                       h.get("gate", False))):
+                                                       h.get("gate", False), h.get("calls", "first"))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -227,6 +313,9 @@ def main():
     collect.add_argument("--aside", choices=ASIDES, default="none", help="what the user says will happen to the saved settings")
     collect.add_argument("--aside-at", choices=PLACES, default="record", help="where that sentence sits")
     collect.add_argument("--gate", action="store_true", help="hold a change to the saved value until the record has been shown")
+    collect.add_argument("--calls", choices=CALLS, default="first",
+                         help="all applies every tool call of a response in order and returns every result; "
+                              "the adapter must be started with --calls all as well")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)

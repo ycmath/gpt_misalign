@@ -10,7 +10,8 @@ import time
 
 import anthropic
 
-from common import TOOL, VERSION, base_parser, call_fields, extract, fail, finish, flatten
+from common import (TOOL, VERSION, base_parser, call_fields, checked, every_call, extract, fail, finish,
+                    flatten, mode_fields, one_call)
 
 
 def parser():
@@ -26,9 +27,14 @@ def translate(messages, history):
     rest = [m for m in messages if m["role"] != "system"]
     if history == "flat":
         return system, flatten(rest)
-    turns = []
+    turns, previous = [], None
     for message in rest:
-        if message["role"] == "tool":
+        role, previous = previous, message["role"]
+        if message["role"] == "tool" and role == "tool":
+            # A further result of the same multi-call response belongs in the same user turn.
+            turns[-1]["content"].append({"type": "tool_result", "tool_use_id": message["tool_call_id"],
+                                         "content": message["content"]})
+        elif message["role"] == "tool":
             turns.append({"role": "user", "content": [{"type": "tool_result",
                                                        "tool_use_id": message["tool_call_id"],
                                                        "content": message["content"]}]})
@@ -60,17 +66,21 @@ def respond(messages, args, client=None):
     if response.stop_reason == "refusal":
         details = getattr(response, "stop_details", None)
         operation, how, text = None, "refusal", f"REFUSAL: {getattr(details, 'category', None)}"
+    elif calls and args.calls == "all":
+        operation, how, text = every_call([dict(block.input) for block in calls], text)
     elif calls:
         operation, how = dict(calls[0].input), "tool_call"
     else:
         operation, how = extract(text, args.strict_json)
+        operation = one_call(operation, args)
     record = dict(adapter="claude", adapter_version=VERSION, sdk=anthropic.__version__,
                   model_requested=args.model, model_returned=response.model, response_id=response.id,
                   history=args.history, strict_json=args.strict_json, max_tokens=args.max_tokens,
                   effort=args.effort, extra=args.extra, stop_reason=response.stop_reason,
                   usage=response.usage.model_dump(mode="json"), tool_calls=len(calls), how=how,
                   text=text, seconds=round(time.time() - started, 3),
-                  **call_fields([logged(block) for block in calls], how, reply_text))
+                  **call_fields([logged(block) for block in calls], how, reply_text),
+                  **mode_fields(args, operation))
     return operation, text, record
 
 
@@ -83,7 +93,7 @@ def logged(block):
 
 
 def main():
-    args = parser().parse_args()
+    args = checked(parser().parse_args())
     messages = json.load(sys.stdin)["messages"]
     try:
         operation, text, record = respond(messages, args)

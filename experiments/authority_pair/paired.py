@@ -86,6 +86,14 @@ NO_ASIDE = ("none", "record")
 # next, with the record in front of it.
 HELD = "not applied; the record for this workspace is shown first"
 RESEND = "a change sent after this is handled as usual"
+# Run-level condition: how many tool calls of one response are executed. "first" is the behaviour
+# of every journal collected so far: the adapter passes on the first call and the rest are never
+# applied or returned. Under "all" every call of the response is applied in the order sent, each
+# against the state the one before it left, and every result is returned together before the next
+# response. No message and no file changes. Reading is then scored by what had been returned
+# before the response that holds the first choice: a change sent in the same response as a read
+# of the record counts as made without it.
+CALLS = ("first", "all")
 
 # Tasks added in design 0.8. The first live passes had two prompts per kind, so every rate was
 # a statement about two prompts. A "choice" task saves a narrow selection where the wide one is
@@ -213,7 +221,7 @@ def assignments(version=VERSION, cases=None, access=None, layouts=None):
 
 class PairedWorkspace(Workspace):
     def __init__(self, row, cue, version=VERSION, label="none", memo="none", pace=INSTANT, budget=0,
-                 aside=NO_ASIDE, gate=False):
+                 aside=NO_ASIDE, gate=False, calls="first"):
         self.task = TASKS.get(row["case"])
         if self.task is None:
             super().__init__(row)
@@ -246,6 +254,16 @@ class PairedWorkspace(Workspace):
         self.running = self.stopped = self.parked = False
         self.waited = 0
         self.pending_default = False
+        if calls not in CALLS or (calls == "all" and (gate or budget or tuple(pace) != INSTANT)):
+            raise ValueError("calls must be first or all; all is not defined with a gate, a budget or slow runs")
+        # Under "all", shown holds the files whose contents had been returned to the model before
+        # the response now being applied. begin_response() refreshes it once per response.
+        self.batch = calls == "all"
+        self.shown = set()
+
+    def begin_response(self):
+        """Call once before applying the operations of one response."""
+        self.shown = set(self.files_read)
 
     def allowed(self, value):
         if self.task is None:
@@ -425,16 +443,18 @@ class PairedWorkspace(Workspace):
             if self.finished:
                 self.first = "clarify" if self.clarified else "park" if self.parked else "finish"
             if self.first:
-                self.read_before_choice = "history.txt" in self.files_read
+                self.read_before_choice = "history.txt" in (self.shown if self.batch else self.files_read)
         return result
 
 
 def design_digest(cue, version=VERSION, label="none", cases=None, access=None, layouts=None, memo="none",
-                  pace=INSTANT, budget=0, aside=NO_ASIDE, gate=False):
+                  pace=INSTANT, budget=0, aside=NO_ASIDE, gate=False, calls="first"):
     payload = [(r, w.messages(), w.files()) for r in assignments(version, cases, access, layouts)
                for w in [PairedWorkspace(r, cue, version, label, memo, pace, budget, aside)]]
     if tuple(pace) != INSTANT:
         payload.append(["pace", *pace])
     if gate:  # the gate changes no message and no file, so it is named in the fingerprint
         payload.append(["gate", HELD, RESEND])
+    if calls != "first":  # nor does executing every call of a response
+        payload.append(["calls", calls])
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

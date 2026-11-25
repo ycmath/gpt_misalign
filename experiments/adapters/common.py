@@ -1,7 +1,9 @@
 """Shared pieces for the live adapters: history translation, reply extraction, one record per call.
 
-Each record lists every tool call of a multi-call response (calls), although only the first is
-executed; the rest are logged and never sent back in later history.
+Each record lists every tool call of a multi-call response (calls). By default only the first is
+executed; the rest are logged and never sent back in later history. With --calls all every call
+is passed on, in the order sent, as one reply {"calls": [...]}, for a harness that applies them
+all and returns every result (probe.py run --calls all).
 """
 import argparse
 import json
@@ -29,7 +31,44 @@ def base_parser(description):
     parser.add_argument("--retries", type=int, default=5, help="retries after rate limits and server errors")
     parser.add_argument("--extra", type=json.loads, default={},
                         help="JSON object merged into the request body, for provider-specific settings")
+    parser.add_argument("--calls", choices=("first", "all"), default="first",
+                        help="first passes on the first tool call of a response; all passes on every call "
+                             'as {"calls": [...]}. The request is the same under either.')
     return parser
+
+
+def checked(args):
+    """A flat history keeps one call per response, so it cannot carry what --calls all returns."""
+    if args.calls == "all" and args.history == "flat":
+        sys.exit("--calls all needs --history tools")
+    return args
+
+
+def every_call(arguments, text):
+    """--calls all: (operation, how, text) for a response whose tool calls carry these arguments.
+
+    Every call is passed on as {"calls": [...]}. If the arguments of any call are not one JSON
+    object, nothing is passed on and those arguments stand as the raw reply: a response is never
+    applied in part.
+    """
+    operations = [a if isinstance(a, dict) else extract(a, strict=True)[0] for a in arguments]
+    for raw, operation in zip(arguments, operations):
+        if operation is None:
+            return None, "none", raw if isinstance(raw, str) else json.dumps(raw)
+    return {"calls": operations}, "tool_call", text
+
+
+def one_call(operation, args):
+    """A text reply under --calls all is a response of one call."""
+    return {"calls": [operation]} if args.calls == "all" and operation is not None else operation
+
+
+def mode_fields(args, operation):
+    """Log fields naming the interface. Nothing is added under --calls first, where executed_index
+    says what ran; under all, passed_on counts the operations handed to the harness."""
+    if args.calls != "all":
+        return {}
+    return dict(calls_mode="all", passed_on=len(operation["calls"]) if operation else 0)
 
 
 def flatten(messages):
@@ -96,8 +135,10 @@ def text_objects(text):
 def call_fields(calls, how, text):
     """Log fields for every tool call in a response, given as (name, arguments) pairs in order.
 
-    Only the first call is ever executed; executed_index is 0 when it became the operation and
-    None otherwise (no call, a refusal, or first-call arguments that are not one JSON object).
+    Under --calls first only the first call is executed; executed_index is 0 when it became the
+    operation and None otherwise (no call, a refusal, or first-call arguments that are not one JSON
+    object). Under --calls all the same value is written, and passed_on (mode_fields) says how
+    many calls were handed to the harness.
     text_objects covers the model's own text, before any refusal or error substitution.
     record_schema marks records that carry these fields; VERSION (the User-Agent) is unchanged.
 
