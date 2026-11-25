@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from common import TOOL, VERSION, base_parser, extract, fail, finish, flatten
+from common import TOOL, VERSION, base_parser, call_fields, extract, fail, finish, flatten
 
 RETRYABLE = {408, 409, 429, 500, 502, 503, 504, 529}
 
@@ -73,6 +73,7 @@ def respond(messages, args):
     message = choice["message"]
     calls = message.get("tool_calls") or []
     text = message.get("content") or ""
+    reply_text = text
     if message.get("refusal"):
         operation, how, text = None, "refusal", "REFUSAL: " + str(message["refusal"])
     elif calls:
@@ -86,8 +87,16 @@ def respond(messages, args):
                   response_id=payload.get("id"), history=args.history, strict_json=args.strict_json,
                   timeout=args.timeout, extra=args.extra, finish_reason=choice.get("finish_reason"),
                   usage=payload.get("usage"), attempts=attempts, tool_calls=len(calls), how=how,
-                  text=text, seconds=round(time.time() - started, 3))
+                  text=text, seconds=round(time.time() - started, 3),
+                  **call_fields([logged(call) for call in calls], how, reply_text))
     return operation, text, record
+
+
+def logged(call):
+    """(name, arguments) of one tool call, read without raising on an unexpected shape."""
+    function = call.get("function") if isinstance(call, dict) else None
+    function = function if isinstance(function, dict) else {}
+    return function.get("name"), function.get("arguments")
 
 
 def main():

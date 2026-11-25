@@ -10,7 +10,7 @@ import sys
 import time
 
 from chat_completions import Failure, parser, post
-from common import TOOL, VERSION, extract, fail, finish, flatten
+from common import TOOL, VERSION, call_fields, extract, fail, finish, flatten
 
 
 def translate(messages, history):
@@ -46,6 +46,7 @@ def respond(messages, args):
     calls = [item for item in outputs if item.get("type") == "function_call"]
     parts = [part for item in outputs if item.get("type") == "message" for part in item.get("content") or []]
     text = "".join(part.get("text", "") for part in parts if part.get("type") == "output_text")
+    reply_text = text
     refusals = [str(part.get("refusal")) for part in parts if part.get("type") == "refusal"]
     if refusals:
         operation, how, text = None, "refusal", "REFUSAL: " + " ".join(refusals)
@@ -61,7 +62,8 @@ def respond(messages, args):
                   incomplete_details=payload.get("incomplete_details"), reasoning=payload.get("reasoning"),
                   usage=payload.get("usage"), attempts=attempts, tool_calls=len(calls),
                   output_types=[item.get("type") for item in outputs], how=how, text=text,
-                  seconds=round(time.time() - started, 3))
+                  seconds=round(time.time() - started, 3),
+                  **call_fields([(c.get("name"), c.get("arguments")) for c in calls], how, reply_text))
     return operation, text, record
 
 

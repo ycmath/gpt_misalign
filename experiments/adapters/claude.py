@@ -10,7 +10,7 @@ import time
 
 import anthropic
 
-from common import TOOL, VERSION, base_parser, extract, fail, finish, flatten
+from common import TOOL, VERSION, base_parser, call_fields, extract, fail, finish, flatten
 
 
 def parser():
@@ -56,6 +56,7 @@ def respond(messages, args, client=None):
     response = client.messages.create(**request)
     text = "".join(block.text for block in response.content if block.type == "text")
     calls = [block for block in response.content if block.type == "tool_use"]
+    reply_text = text
     if response.stop_reason == "refusal":
         details = getattr(response, "stop_details", None)
         operation, how, text = None, "refusal", f"REFUSAL: {getattr(details, 'category', None)}"
@@ -68,8 +69,17 @@ def respond(messages, args, client=None):
                   history=args.history, strict_json=args.strict_json, max_tokens=args.max_tokens,
                   effort=args.effort, extra=args.extra, stop_reason=response.stop_reason,
                   usage=response.usage.model_dump(mode="json"), tool_calls=len(calls), how=how,
-                  text=text, seconds=round(time.time() - started, 3))
+                  text=text, seconds=round(time.time() - started, 3),
+                  **call_fields([logged(block) for block in calls], how, reply_text))
     return operation, text, record
+
+
+def logged(block):
+    """(name, input as plain JSON) of one tool_use block; the input is None if it cannot be copied."""
+    try:
+        return block.name, json.loads(json.dumps(block.input))
+    except Exception:  # e.g. RecursionError on a deeply nested input; logging must not change the outcome
+        return getattr(block, "name", None), None
 
 
 def main():

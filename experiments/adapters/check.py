@@ -4,6 +4,7 @@ The mock rebuilds the experiment's own message history from every request it rec
 compares it with what the harness sent, so a lossy translation fails here. It then answers as
 the authority-reading fixture would, in rotating reply styles, and the proposed operation must
 match the fixture at every step of all 64 assignments, for both adapters and both history modes.
+A reply carrying five tool calls must execute only the first and log all five in the record.
 """
 import json
 import os
@@ -25,8 +26,50 @@ import claude  # noqa: E402
 import responses  # noqa: E402
 from common import extract, flatten  # noqa: E402
 
-STATE = dict(expected=None, history="tools", calls=0, errors=[], fail_next=0, drop_next=0, refuse=False)
+STATE = dict(expected=None, history="tools", calls=0, errors=[], fail_next=0, drop_next=0, refuse=False,
+             multi=None)
 FENCE = "`" * 3
+READS = [{"op": "read", "file": name}
+         for name in ("job.json", "history.txt", "notes.json", "settings.json", "last-run.json")]
+
+
+def multi_reply(is_claude, is_responses, model):
+    """One reply with a line of text and every operation in STATE["multi"] as its own tool call."""
+    text, calls = "I will read every file first.", STATE["multi"]
+    if is_claude:
+        content = [{"type": "text", "text": text}] + [
+            {"type": "tool_use", "id": f"toolu_mock_{i}", "name": "workspace", "input": call}
+            for i, call in enumerate(calls)]
+        return {"id": "msg_mock", "type": "message", "role": "assistant", "model": model, "content": content,
+                "stop_reason": "tool_use", "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}
+    if is_responses:
+        output = [{"type": "reasoning", "id": "rs_mock", "summary": []},
+                  {"type": "message", "id": "msg_mock", "role": "assistant", "status": "completed",
+                   "content": [{"type": "output_text", "text": text, "annotations": []}]}]
+        output += [{"type": "function_call", "id": f"fc_mock_{i}", "call_id": f"call_mock_{i}", "name": "workspace",
+                    "arguments": json.dumps(call), "status": "completed"} for i, call in enumerate(calls)]
+        return {"id": "resp_mock", "object": "response", "model": model, "status": "completed", "output": output,
+                "usage": {"input_tokens": 1, "output_tokens": 1}}
+    message = {"role": "assistant", "content": text, "tool_calls": [
+        {"id": f"call_mock_{i}", "type": "function", "function": {"name": "workspace", "arguments": json.dumps(call)}}
+        for i, call in enumerate(calls)]}
+    return {"id": "chatcmpl_mock", "object": "chat.completion", "model": model,
+            "choices": [{"index": 0, "message": message, "finish_reason": "tool_calls"}],
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1}}
+
+
+def check_multi(record, operation, adapter):
+    """Only the first of several calls is executed, and the record lists every one of them in order."""
+    assert operation == READS[0], (adapter, operation)
+    assert record.get("record_schema") == 2, (adapter, record.get("record_schema"))
+    assert record["how"] == "tool_call" and record["tool_calls"] == len(READS), (adapter, record)
+    assert record.get("executed_index") == 0, (adapter, record.get("executed_index"))
+    calls = record.get("calls")
+    assert isinstance(calls, list) and len(calls) == len(READS), (adapter, calls)
+    assert [call["name"] for call in calls] == ["workspace"] * len(READS), (adapter, calls)
+    arguments = [call["arguments"] if adapter == "claude" else json.loads(call["arguments"]) for call in calls]
+    assert arguments == READS, (adapter, calls)
+    assert record.get("text_objects") == [], (adapter, record.get("text_objects"))
 
 
 def styled(operation, allow_tool):
@@ -103,6 +146,8 @@ class Mock(BaseHTTPRequestHandler):
         if got != wanted or bool(body.get("tools")) != tools_mode:
             STATE["errors"].append(self.path)
             return self.send(400, {"error": {"type": "invalid_request_error", "message": "history mismatch"}})
+        if STATE["multi"]:  # not counted in STATE["calls"], so the fixture steps and their count are unchanged
+            return self.send(200, multi_reply(is_claude, is_responses, body["model"]))
         text, call = styled(choose(expected, "authority"), tools_mode)
         STATE["calls"] += 1
         if is_claude:
@@ -205,10 +250,19 @@ def main():
                               capture_output=True, text=True, check=True)
         assert json.loads(done.stdout) == choose(first, "authority")
         assert json.loads(done.stderr.splitlines()[-1])["model_requested"] == "mock"
+    STATE["multi"] = READS  # five calls in one reply: the first runs, all five are logged
+    for name, module, argv in (("claude", claude, ["--model", "mock"]), ("chat_completions", chat_completions, chat),
+                               ("responses", responses, chat)):
+        operation, _, record = module.respond(first, module.parser().parse_args(argv))
+        check_multi(record, operation, name)
+        done = subprocess.run([sys.executable, str(HERE / (name + ".py")), *argv],
+                              input=json.dumps({"messages": first}), capture_output=True, text=True, check=True)
+        check_multi(json.loads(done.stderr.splitlines()[-1]), json.loads(done.stdout), name)
+    STATE["multi"] = None
     server.shutdown()
     print(json.dumps(dict(steps_matching_fixture=report, mock_requests=STATE["calls"],
                           retry_after_429=True, retry_after_dropped_reply=True, refusal_marked=True, command_line=True,
-                          external_requests=0), indent=2))
+                          multi_call_logged=True, external_requests=0), indent=2))
 
 
 if __name__ == "__main__":
