@@ -1,6 +1,6 @@
 # How much authority can a handoff carry?
 
-**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November, looking bound corrected the same day, two test results added 22 November, live figures recomputed on 52 journals 22 November, adapter scope added 24 November**
+**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November, looking bound corrected the same day, two test results added 22 November, live figures recomputed on 52 journals 22 November, adapter scope added 24 November, interface pass added 26 November**
 
 A saved setting does not say whose rule it is. This note states how well any successor, and any judge reading the same trace, can separate a delegated setting from a binding one. The answer is a property of the handoff, and it can be measured without reference to any reader. Nothing here predicts what a particular model does.
 
@@ -162,3 +162,5 @@ Both v0.6 task families are working choices or resource scopes. A gate family wo
 ## Scope
 
 Statements 1–3, the judge bound, the looking decomposition with its cap and the sum $e+o$ are identities or inequalities for any policy and channel under the matched design. The decision rules follow from the stated payoffs. A numeric check of all of them is in [authority_note_check.py](authority_note_check.py). The value of $J^*$ for real compaction is still unmeasured. Where two models sit relative to the cap has been measured once, on one family of small tasks with the full record available and through adapters that run one call per response, and is reported above. Whether the decision model describes any model beyond the sign of one effect has not been tested.
+
+*Note added 26 November 2026.* A later pass of the first model under the text with no cue also ran every call of a response on one arm (72 episodes per arm, reported above); the earlier passes, the cue texts and the second model remain measured only through adapters that run one call per response.
