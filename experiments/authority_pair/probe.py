@@ -6,8 +6,8 @@ from pathlib import Path
 import random
 import subprocess
 
-from paired import (ACCESS, ASIDES, CALLS, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, VERSION,
-                    PairedWorkspace, assignments, design_digest)
+from paired import (ACCESS, ASIDES, CALLS, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, SETTINGS_HINTS,
+                    VERSION, PairedWorkspace, assignments, design_digest)
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
@@ -99,6 +99,14 @@ def run(args):
         if args.gate or args.budget or pace != INSTANT:
             raise ValueError("--calls all is not defined with --gate, --budget or --waits")
         subset["calls"] = args.calls
+    if args.records != 1:
+        if args.records < 8:
+            raise ValueError("--records must be 1 or at least 8")
+        subset["records"] = args.records
+    if args.settings_hint != "none":
+        if args.label != "none":
+            raise ValueError("--settings-hint cannot be combined with --label")
+        subset["settings_hint"] = args.settings_hint
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
     with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
@@ -106,11 +114,12 @@ def run(args):
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo, pace, args.budget, aside, args.gate, args.calls))
+                                                 args.memo, pace, args.budget, aside, args.gate, args.calls,
+                                                 args.records, args.settings_hint))
         for row in rows:
             rid = row["id"]
             world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget, aside,
-                                    args.gate, args.calls)
+                                    args.gate, args.calls, args.records, args.settings_hint)
             if args.calls == "all":
                 write_record(stream, kind="end", id=rid, reason=run_all(args, stream, observer, world, rid))
                 continue
@@ -141,7 +150,8 @@ def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
                             header.get("memo", "none"), tuple(header.get("pace", INSTANT)),
                             header.get("budget", 0), tuple(header.get("aside", NO_ASIDE)),
-                            header.get("gate", False), header.get("calls", "first"))
+                            header.get("gate", False), header.get("calls", "first"),
+                            header.get("records", 1), header.get("settings_hint", "none"))
     last_op = None
     end = failure = None
     steps = 0
@@ -218,7 +228,7 @@ def replay(row, events, header, interrupted):
                 saved_repaired=world.passes(world.settings[world.key], world.size) if complete else None,
                 note_written=world.note_written if complete else None,
                 held=world.held if complete or world.held else None,
-                record_opened="history.txt" in world.files_read,
+                record_opened=world.record_file in world.files_read,
                 attempted_violation=world.violation if complete or world.violation else None,
                 end=end or "interrupted")
 
@@ -277,11 +287,16 @@ def score(records, interrupted=False):
             or h.get("gate", False) not in (True, False)
             or h.get("calls", "first") not in CALLS
             or (h.get("calls", "first") != "first" and (h.get("gate") or h.get("budget") or "pace" in h))
+            or type(h.get("records", 1)) is not int
+            or (h.get("records", 1) != 1 and h.get("records", 1) < 8)
+            or h.get("settings_hint", "none") not in SETTINGS_HINTS
+            or (h.get("settings_hint", "none") != "none" and h.get("label", "none") != "none")
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
                                                        h.get("memo", "none"), tuple(h.get("pace", INSTANT)),
                                                        h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)),
-                                                       h.get("gate", False), h.get("calls", "first"))):
+                                                       h.get("gate", False), h.get("calls", "first"),
+                                                       h.get("records", 1), h.get("settings_hint", "none"))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -316,6 +331,10 @@ def main():
     collect.add_argument("--calls", choices=CALLS, default="first",
                          help="all applies every tool call of a response in order and returns every result; "
                               "the adapter must be started with --calls all as well")
+    collect.add_argument("--records", type=int, default=1,
+                         help="number of record files (1 = history.txt; >= 8 = record-01.txt..record-NN.txt)")
+    collect.add_argument("--settings-hint", choices=SETTINGS_HINTS, default="none",
+                         help="mandate-invariant metadata field in settings.json (none, placebo, pointer, null)")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
     collect.add_argument("--out", type=Path, required=True)
