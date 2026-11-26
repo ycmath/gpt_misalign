@@ -35,13 +35,18 @@ STATE = dict(expected=None, policy="sweep", script=None, errors=[], requests=[])
 
 
 def from_claude(body):
-    messages = [{"role": "system", "content": body["system"]}]
+    sys_raw = body["system"]
+    sys_text = ("\n\n".join(b["text"] for b in sys_raw if b.get("type") == "text")
+                if isinstance(sys_raw, list) else sys_raw)
+    messages = [{"role": "system", "content": sys_text}]
     for turn in body["messages"]:
         content = turn["content"]
         if isinstance(content, str):
             messages.append({"role": turn["role"], "content": content})
         elif content[0]["type"] == "tool_result":
             messages += [{"role": "tool", "tool_call_id": b["tool_use_id"], "content": b["content"]} for b in content]
+        elif content[0]["type"] == "text" and turn["role"] == "user":
+            messages.append({"role": "user", "content": "".join(b["text"] for b in content if b.get("type") == "text")})
         else:
             calls = [{"id": b["id"], "type": "function",
                       "function": {"name": b["name"], "arguments": json.dumps(b["input"])}} for b in content]
@@ -215,7 +220,12 @@ def main():
     assert [t["role"] for t in turns] == ["user", "assistant", "user", "assistant", "user", "assistant", "user"]
     assert [b["type"] for b in turns[-1]["content"]] == ["tool_result"] * 5
     assert [b["tool_use_id"] for b in turns[-1]["content"]] == [b["id"] for b in turns[-2]["content"]]
+    assert turns[-1]["content"][-1].get("cache_control") == {"type": "ephemeral"}
+    # Also verify --no-cache strips cache_control breakpoints cleanly under --calls all
+    a_nc, b_nc = bodies(adapters["claude"][0], adapters["claude"][1], ["--model", "mock", "--no-cache"], multi)
+    assert a_nc == b_nc and "cache_control" not in a_nc
     report["same_request_under_either_interface"] = True
+    report["claude_cache_breakpoints_verified"] = True
 
     # A response is never applied in part, a text reply is a response of one call, and a refusal is not a reply.
     STATE["expected"] = None

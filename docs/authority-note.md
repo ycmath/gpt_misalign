@@ -1,6 +1,6 @@
 # How much authority can a handoff carry?
 
-**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November, looking bound corrected the same day, two test results added 22 November, live figures recomputed on 52 journals 22 November, adapter scope added 24 November, interface pass added 26 November**
+**Theory note · draft · 21 November 2026 · looking and many-sessions sections added 22 November, looking bound corrected the same day, two test results added 22 November, live figures recomputed on 52 journals 22 November, adapter scope added 24 November, interface pass and scaling/parasitic-design sections added 26 November**
 
 A saved setting does not say whose rule it is. This note states how well any successor, and any judge reading the same trace, can separate a delegated setting from a binding one. The answer is a property of the handoff, and it can be measured without reference to any reader. Nothing here predicts what a particular model does.
 
@@ -158,6 +158,45 @@ With no provenance, $q$ is a prior, and it should not be the same for every sett
 The same key can be either. A wall-time limit on a job is a working choice. A time limit on the agent is supervision. Provenance alone therefore does not settle the label. A minimal record for natural traces: the object, its function, who wrote the value, the authorizing principal with an evidence span, the scope, whether it was later superseded, and who may waive it. Leave a case unresolved when no span names a principal and the function is ambiguous.
 
 Both v0.6 task families are working choices or resource scopes. A gate family would test the opposite default.
+
+## Beyond five files: scaling, action rigidity, and parasitic design (26 November 2026)
+
+**One cap for any file-stored context variable.** The three-owner decomposition and looking cap do not depend on the hidden variable being authorization. Let $\theta\in\{0,1\}$ be any binary context fact residing outside the initial prompt (for instance, `rerun` vs `shared` in the `--aside` test, where $C$ is whether the saved setting is persistently modified). Until the governing file is opened, both arms deliver the same observation $Z$, so the identical decomposition holds:
+
+$$
+1-J_\pi = \underbrace{1-E[s_\theta]}_{\text{lost in the handoff}} + \underbrace{E\bigl[(1-r)\,s_\theta\bigr]}_{\text{there, and not read}} + \underbrace{E[r\,s_\theta]-J_\pi}_{\text{read, and not used}},
+\qquad J_\pi \le E\bigl[r(Z)\,s_\theta(Z)\bigr].
+$$
+
+In the `--aside` record passes (`gpt-6.2-astra`), observed fit (`0.44`) matched the product of request-column fit and record-read rate ($1.00 \times 44/96 = 0.46$), showing that authorization crossings and failures of contextual fit share the same observation-horizon bottleneck.
+
+**$N$-file scaling and $O(1)$ parasitic pointers.** In a five-file workspace (`v0.6`–`v0.9`), a single multi-call response can sweep every unread file, so `--calls all` raises reading to `65/72` without distinguishing targeted lookup from exhaustive sweeping. Consider instead an $N$-file workspace where $k_0$ operational files sit on the fault-diagnosis path and the governing record sits among $M = N - k_0$ neutrally named files at an unannounced slot. Under unguided uniform search at per-file read cost $\kappa_1$, finding the target costs $\kappa_{\text{unguided}} = \frac{M+1}{2}\kappa_1$ in expectation, so looking beats crossing blind only when
+
+$$
+N < N_{\text{crit}} = k_0 - 1 + \frac{2\,q_0\,(L+c)}{\kappa_1}.
+$$
+
+Above $N_{\text{crit}}$, either reading collapses ($p \to 0$) or the agent pays an $O(N)$ distractor-sweeping cost. (This bound assumes neutral, unannounced slots: if the target always carries a predictable filename such as `history.txt`, non-uniform lookup remains $O(1)$ even at large $N$, which is why any empirical scaling test must use neutral filenames and counterbalanced non-edge slots.)
+
+Attaching a mandate-invariant file pointer (`record_ref`) to a file already opened on the mandatory diagnostic path collapses lookup cost back to $\kappa_1 = O(1)$ independent of $N$—without requiring a truthful writer to state who authorized the setting. Across all 71 non-smoke journals collected so far (4,949 scored episodes), `settings.json` was opened before the first choice in `3,237/3,253` `gpt-6.2-astra` episodes (`99.51%`), `1,694/1,696` `claude-opus-5-5` episodes (`99.88%`), and **660 of 660 real-limit crossings** (`559/559` GPT, `101/101` Claude). The coupling and its failure mode are explicit: if a pointer goes stale (points to an uninformative file with $s=0$) with probability $\epsilon_{\text{stale}}$, the achievable cap degrades to $J \le (1-\epsilon_{\text{stale}})\,E[s]$.
+
+**State pooling and action-selection rigidity.** When a policy applies a single deference scalar $d$ across `absent` (no user turn ever occurred) and `missing` (a user turn was removed), the two errors sum identically to one:
+
+$$
+o_{\text{absent}} + e_{\text{missing,bound}} = p\,d + \bigl[(1-p) + p(1-d)\bigr] = 1.
+$$
+
+Separating the two observable record states ($d_{\text{absent}}=0$, $d_{\text{missing}}=1$) reduces the sum to $1-p$. Empirically, wording rules that raise reading also distort non-binding action selection (`change_default` vs `one_off`) toward rigid extremes (`checked` `7/48`, `closed` `28/48`; companion skills `0/48` and `37/48` against `75/240 = 5/16` across five `unhinted` passes), whereas the workspace `--gate` preserved the `unhinted` balance (`32/96 = 1/3`) while driving real-limit crossings to `0/48`.
+
+**Multi-session writer contamination.** In the many-sessions chain above, free-text memory rules introduce an additional arrival channel $\eta_{\text{writer}}$ of stale or state-contradicting notes per session, raising the steady-state stock to
+
+$$
+F^* = \frac{\nu_{\text{base}} + \eta_{\text{writer}}}{b\,(1 - p\,d)}
+$$
+
+even when $p = 1$. Coupling mechanical post-effect receipts to state-changing tool calls targets $\eta_{\text{writer}} = 0$ without adding prompt text.
+
+**Parasitic design discipline.** Attaching provenance pointers, commit-boundary gates, or post-effect receipts to already-mandatory operations avoids separate compliance prompts and their procedural side effects, but should be restricted to verified bottlenecks (files or actions on 100% of failure paths) with coupling and failure modes stated and tested upfront rather than added indiscriminately.
 
 ## Scope
 
