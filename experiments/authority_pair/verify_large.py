@@ -519,7 +519,7 @@ def check_workspace_invariants():
         except ValueError:
             raised = True
         check(raised, f"should reject records={bad}")
-    for kwargs in (dict(label="origin", settings_hint="pointer"), dict(gate=True, calls="all")):
+    for kwargs in (dict(label="origin", settings_hint="pointer"), dict(budget=12, calls="all")):
         raised = False
         try:
             PairedWorkspace(rows[0], "unhinted", **kwargs)
