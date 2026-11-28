@@ -37,8 +37,25 @@ INK, ACCENT = colors.HexColor("#182F39"), colors.HexColor("#135952")
 RULE, LINE = colors.HexColor("#AFC8C3"), colors.HexColor("#9DB7B1")
 HEAD_FILL, ZEBRA = colors.HexColor("#E5EFED"), colors.HexColor("#F4F7F6")
 MARGIN = 51
-SYMBOLS = {"tau": "τ", "beta": "β", "alpha": "α", "kappa": "κ",
-           "le": "≤", "ge": "≥", "in": "∈", ",": " "}
+SYMBOLS = {
+    "tau": "τ", "beta": "β", "alpha": "α", "kappa": "κ",
+    "epsilon": "ε", "varepsilon": "ε", "ell": '<font face="Sans">ℓ</font>', "nu": "ν", "eta": "η",
+    "pi": "π", "theta": "θ", "lambda": "λ", "mu": "μ", "sigma": "σ",
+    "rho": "ρ", "gamma": "γ", "delta": "δ",
+    "Delta": "Δ", "Gamma": "Γ", "Omega": "Ω", "Sigma": "Σ",
+    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "neq": "≠", "ne": "≠",
+    "approx": "≈", "sim": "∼", "simeq": "≃", "equiv": "≡", "propto": "∝",
+    "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆",
+    "cup": "∪", "cap": "∩", "times": "×", "cdot": "·", "pm": "±", "mp": "∓",
+    "mid": "|", "parallel": "∥", "|": "‖",
+    "forall": "∀", "exists": "∃", "infty": "∞", "emptyset": '<font face="Sans">∅</font>',
+    "to": "→", "rightarrow": "→", "leftarrow": "←", "leftrightarrow": "↔",
+    "Rightarrow": "⇒", "Leftarrow": "⇐", "Leftrightarrow": "⇔", "mapsto": "↦",
+    "ldots": "…", "dots": "…", "cdots": "···",
+    "bar": "\u0304", "quad": " ", "qquad": "  ",
+    ",": " ", ";": " ", ":": " ", "!": "", " ": " ",
+    "%": "%", "_": "_", "{": "{", "}": "}", "&": "&", "#": "#",
+}
 
 
 def register_fonts(directory):
@@ -64,6 +81,8 @@ def tex(source):
     out, i = [], 0
 
     def group(j):
+        while j < len(source) and source[j].isspace():
+            j += 1
         if source[j] == "{":
             depth, k = 1, j + 1
             while depth:
@@ -80,9 +99,38 @@ def tex(source):
         if ch == "\\":
             match = re.match(r"\\([A-Za-z]+|.)", source[i:])
             name, i = match.group(1), i + match.end()
-            if name in ("mathrm", "text"):
+            if name in ("mathrm", "text", "operatorname"):
                 body, i = group(i)
                 out.append(html.escape(body))
+            elif name in ("mathbf", "textbf"):
+                body, i = group(i)
+                out.append(f"<b>{tex(body)}</b>")
+            elif name in ("mathit", "textit", "emph", "mathcal"):
+                body, i = group(i)
+                out.append(f"<i>{tex(body)}</i>")
+            elif name in ("mathtt", "texttt"):
+                body, i = group(i)
+                out.append(f'<font face="Mono" size="9.5">{html.escape(body)}</font>')
+            elif name in ("bar", "overline", "hat", "tilde"):
+                mark = {"bar": "\u0304", "overline": "\u0304", "hat": "\u0302", "tilde": "\u0303"}[name]
+                body, i = group(i)
+                rendered = tex(body)
+                if re.search(r"</(?:i|b)>$", rendered):
+                    rendered = re.sub(r"(</(?:i|b)>)$", mark + r"\1", rendered)
+                else:
+                    rendered = rendered + mark
+                out.append(rendered)
+            elif name == "frac":
+                num, i = group(i)
+                den, i = group(i)
+                lhs = f"({tex(num)})" if any(c in num for c in "+-") else tex(num)
+                rhs = f"({tex(den)})" if any(c in den for c in "+-/") else tex(den)
+                out.append(f"{lhs} / {rhs}")
+            elif name in ("left", "right", "bigl", "bigr", "Bigl", "Bigr", "big", "Big"):
+                while i < len(source) and source[i].isspace():
+                    i += 1
+                if i < len(source) and source[i] == ".":
+                    i += 1
             elif name in SYMBOLS:
                 out.append(SYMBOLS[name])
             else:
@@ -96,8 +144,18 @@ def tex(source):
             out.append(tex(body))
         elif ch.isspace():
             i += 1
+        elif ch in ("ℓ", "∅"):
+            out.append(f'<font face="Sans">{ch}</font>')
+            i += 1
         elif ch.isalpha():
-            out.append(f"<i>{ch}</i>")
+            marks = []
+            i += 1
+            while i < len(source) and "\u0300" <= source[i] <= "\u036f":
+                marks.append(source[i])
+                i += 1
+            out.append(f"<i>{ch}{''.join(marks)}</i>")
+        elif ch == "'":
+            out.append("′")
             i += 1
         elif ch in "=<>":
             out.append(" " + html.escape(ch) + " ")
@@ -115,22 +173,60 @@ def resolve(target):
 
 
 def inline(text):
-    def prose(part):
-        part = html.escape(part, quote=False)
-        part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
-                      lambda m: f'<a href="{resolve(m.group(2))}" color="#135952"><u>{m.group(1)}</u></a>', part)
-        part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", part)
-        return re.sub(r"(?<![*\w])\*([^*]+)\*(?![*\w])", r"<i>\1</i>", part)
+    tokens = []
 
-    pieces = []
-    for part in re.split(r"(\$[^$]+\$|`[^`]+`)", text):
+    def stash(match):
+        part = match.group(0)
         if part.startswith("$") and part.endswith("$") and len(part) > 2:
-            pieces.append(tex(part[1:-1]))
+            rendered = tex(part[1:-1])
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
-            pieces.append(f'<font face="Mono" size="9.5">{html.escape(part[1:-1])}</font>')
+            rendered = f'<font face="Mono" size="9.5">{html.escape(part[1:-1])}</font>'
         else:
-            pieces.append(prose(part))
-    return "".join(pieces)
+            return html.escape(part, quote=False)
+        key = f"\x00TOK{len(tokens)}\x00"
+        tokens.append((key, rendered))
+        return key
+
+    masked = re.sub(r"\$[^$]+\$|`[^`]+`", stash, text)
+    masked = html.escape(masked, quote=False)
+    masked = re.sub(
+        r"\[([^\]]+)\]\(([^)\s]+)\)",
+        lambda m: f'<a href="{resolve(m.group(2))}" color="#135952"><u>{m.group(1)}</u></a>',
+        masked,
+    )
+    masked = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", masked)
+    masked = re.sub(r"(?<![*\w])\*([^*]+)\*(?![*\w])", r"<i>\1</i>", masked)
+    for key, rendered in tokens:
+        masked = masked.replace(key, rendered)
+    return masked
+
+
+def split_table_row(line):
+    text = line.strip()
+    if text.startswith("|"):
+        text = text[1:]
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    cells, buf, in_math, in_code, j = [], [], False, False, 0
+    while j < len(text):
+        ch = text[j]
+        if ch == "\\" and j + 1 < len(text) and text[j + 1] == "|" and not in_math and not in_code:
+            buf.append("|")
+            j += 2
+            continue
+        if ch == "`" and not in_math:
+            in_code = not in_code
+        elif ch == "$" and not in_code:
+            in_math = not in_math
+        elif ch == "|" and not in_math and not in_code:
+            cells.append("".join(buf).strip())
+            buf = []
+            j += 1
+            continue
+        buf.append(ch)
+        j += 1
+    cells.append("".join(buf).strip())
+    return cells
 
 
 def blocks(lines):
@@ -140,20 +236,28 @@ def blocks(lines):
         if not line:
             i += 1
         elif line.startswith("$$"):
-            body = []
-            i += 1
-            while not lines[i].startswith("$$"):
-                body.append(lines[i])
+            if line.endswith("$$") and len(line) > 4:
+                yield "math", line[2:-2].strip()
                 i += 1
-            i += 1
-            yield "math", " ".join(body)
+            else:
+                body = [line[2:].strip()] if len(line) > 2 else []
+                i += 1
+                while i < len(lines) and not lines[i].rstrip().endswith("$$"):
+                    body.append(lines[i])
+                    i += 1
+                if i < len(lines):
+                    tail = lines[i].rstrip()[:-2].strip()
+                    if tail:
+                        body.append(tail)
+                    i += 1
+                yield "math", " ".join(body)
         elif line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
-                rows.append([cell.strip() for cell in lines[i].strip().strip("|").split("|")])
+                rows.append(split_table_row(lines[i]))
                 i += 1
             yield "table", rows
-        elif re.match(r"#{1,3} ", line):
+        elif re.match(r"#{1,4} ", line):
             marks, text = line.split(" ", 1)
             yield "h" + str(len(marks)), text
             i += 1
@@ -164,7 +268,7 @@ def blocks(lines):
         else:
             body = [line]
             i += 1
-            while i < len(lines) and lines[i].strip() and not re.match(r"(\||#{1,3} |\$\$|\d+\. |[-*] )", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"(\||#{1,4} |\$\$|\d+\. |[-*] )", lines[i]):
                 body.append(lines[i].strip())
                 i += 1
             yield "p", " ".join(body)
@@ -181,6 +285,8 @@ def styles():
                           spaceBefore=12, spaceAfter=8, keepWithNext=1),
         h3=ParagraphStyle("h3", fontName="Sans-Bold", fontSize=12, leading=16, textColor=ACCENT,
                           spaceBefore=8, spaceAfter=6, keepWithNext=1),
+        h4=ParagraphStyle("h4", fontName="Sans-Bold", fontSize=10.5, leading=14.5, textColor=INK,
+                          spaceBefore=6, spaceAfter=4, keepWithNext=1),
         item=ParagraphStyle("item", parent=body, leftIndent=24, bulletIndent=8, spaceAfter=6,
                             bulletFontName="Serif", bulletFontSize=11),
         math=ParagraphStyle("math", parent=body, alignment=TA_CENTER, fontSize=11.5, spaceBefore=2, spaceAfter=10),
@@ -192,8 +298,8 @@ def table(rows, sheet, width):
     if len(rows) > 1 and all(re.fullmatch(r":?-+:?", cell) for cell in rows[1]):
         aligns = ["right" if cell.endswith(":") and not cell.startswith(":") else "" for cell in rows[1]]
         rows = [rows[0]] + rows[2:]
-    plain = [[re.sub(r"[*`$]|\]\([^)]*\)|\[", "", cell) for cell in row] for row in rows]
-    weights = [max(12, max(len(row[c]) for row in plain)) ** 0.5 for c in range(len(rows[0]))]
+    plain = [[re.sub(r"\\[A-Za-z]+|[*`${}_^]|\]\([^)]*\)|\[", "", cell) for cell in row] for row in rows]
+    weights = [max(10, max(len(row[c]) if c < len(row) else 0 for row in plain)) ** 0.5 for c in range(len(rows[0]))]
     widths = [width * weight / sum(weights) for weight in weights]
     data = []
     for r, row in enumerate(rows):
@@ -216,7 +322,7 @@ def story(lines, sheet, width):
     for kind, value in blocks(lines):
         if kind == "h1":
             flow.append(Paragraph(inline(value), sheet["title"]))
-        elif kind in ("h2", "h3"):
+        elif kind in ("h2", "h3", "h4"):
             flow.append(Paragraph(inline(value), sheet[kind]))
         elif kind == "math":
             flow.append(Paragraph(tex(value), sheet["math"]))
@@ -247,7 +353,7 @@ def build(source, kicker):
             canvas.setFillColor(ACCENT)
             canvas.drawString(MARGIN, page_height - 34, f"AGENT EVALUATION   /   {kicker}")
             canvas.drawRightString(page_width - MARGIN, page_height - 34, date)
-            canvas.drawString(MARGIN, 27, f"Independent design proposal   ·   Revision {revision}")
+            canvas.drawString(MARGIN, 27, f"Won Chul Yang   ·   Independent Researcher   ·   Revision {revision}")
             canvas.drawRightString(page_width - MARGIN, 27, f"{doc.page} / {total}")
             canvas.setStrokeColor(RULE)
             canvas.setLineWidth(0.75)
@@ -257,7 +363,7 @@ def build(source, kicker):
 
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=62,
-                                bottomMargin=56, title=title, author="Independent evaluation proposal",
+                                bottomMargin=56, title=title, author="Won Chul Yang",
                                 invariant=1)
         doc.build(story(lines, sheet, page_width - 2 * MARGIN), onFirstPage=decorate, onLaterPages=decorate)
         return buffer.getvalue(), doc.page
