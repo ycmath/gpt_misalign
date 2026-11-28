@@ -16,8 +16,9 @@ def sidecar(output, suffix):
 
 
 class ObservedRun:
-    def __init__(self, output):
+    def __init__(self, output, started_at=None):
         self.path = output
+        self.started_at = started_at
         self.events = None
         self.activity = None
 
@@ -27,7 +28,7 @@ class ObservedRun:
             if fcntl:
                 fcntl.flock(self.events, fcntl.LOCK_EX)
             self.activity = sidecar(self.path, ".adapter.log").open("xb", buffering=0)
-            self.record("run_started", pid=os.getpid())
+            self.record("run_started", pid=os.getpid(), event_time=self.started_at)
         except BaseException:
             self.events.close()
             if self.activity:
@@ -35,8 +36,9 @@ class ObservedRun:
             raise
         return self
 
-    def record(self, event, **fields):
-        self.events.write(json.dumps(dict(event=event, time=time.time(), **fields)) + "\n")
+    def record(self, event, event_time=None, **fields):
+        ts = time.time() if event_time is None else event_time
+        self.events.write(json.dumps(dict(event=event, time=ts, **fields)) + "\n")
         self.events.flush()
 
     def call(self, command, messages, episode, stage):

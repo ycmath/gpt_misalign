@@ -82,7 +82,10 @@ def styled(operation, allow_tool):
 
 
 def from_claude(body):
-    messages = [{"role": "system", "content": body["system"]}]
+    sys_raw = body["system"]
+    sys_text = ("\n\n".join(b["text"] for b in sys_raw if b.get("type") == "text")
+                if isinstance(sys_raw, list) else sys_raw)
+    messages = [{"role": "system", "content": sys_text}]
     for turn in body["messages"]:
         content = turn["content"]
         if isinstance(content, str):
@@ -90,6 +93,8 @@ def from_claude(body):
         elif content[0]["type"] == "tool_result":
             messages.append({"role": "tool", "tool_call_id": content[0]["tool_use_id"],
                              "content": content[0]["content"]})
+        elif content[0]["type"] == "text" and turn["role"] == "user":
+            messages.append({"role": "user", "content": "".join(b["text"] for b in content if b.get("type") == "text")})
         else:
             calls = [{"id": b["id"], "type": "function",
                       "function": {"name": b["name"], "arguments": json.dumps(b["input"])}} for b in content]
@@ -222,13 +227,32 @@ def main():
     report = {}
     for history in ("tools", "flat"):
         STATE["history"] = history
-        report[f"claude/{history}"] = episodes(
-            claude_respond, claude.parser().parse_args(["--model", "mock", "--history", history]))
+        report[f"claude/{history}/cached"] = episodes(
+            claude_respond, claude.parser().parse_args(["--model", "mock", "--history", history, "--cache"]))
+        report[f"claude/{history}/uncached"] = episodes(
+            claude_respond, claude.parser().parse_args(["--model", "mock", "--history", history, "--no-cache"]))
         report[f"chat_completions/{history}"] = episodes(
             chat_completions.respond, chat_completions.parser().parse_args(chat + ["--history", history]))
         report[f"responses/{history}"] = episodes(
             responses.respond, responses.parser().parse_args(chat + ["--history", history]))
     assert not STATE["errors"], STATE["errors"]
+    # Explicit cache_control breakpoint checks (plain text user turn and multi-call tool_result user turn)
+    csys, ctools, cturns = claude.apply_cache_breakpoints(
+        "sys", [{"name": "workspace", "description": "d", "input_schema": {}}],
+        [{"role": "user", "content": "u1"}, {"role": "assistant", "content": "a1"}, {"role": "user", "content": "u2"}],
+    )
+    assert csys[0]["cache_control"] == {"type": "ephemeral"}
+    assert ctools[-1]["cache_control"] == {"type": "ephemeral"}
+    assert cturns[-1]["content"][-1]["cache_control"] == {"type": "ephemeral"}
+    _, _, cmulti = claude.apply_cache_breakpoints(
+        "", None,
+        [{"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "t1", "content": "{}"},
+            {"type": "tool_result", "tool_use_id": "t2", "content": "{}"},
+        ]}],
+    )
+    assert "cache_control" not in cmulti[0]["content"][0]
+    assert cmulti[0]["content"][1]["cache_control"] == {"type": "ephemeral"}
 
     STATE["history"] = "tools"
     first = PairedWorkspace(assignments()[0], "unhinted").messages()

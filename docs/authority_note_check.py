@@ -1,4 +1,5 @@
 """Numeric sanity checks for the authority note. Standard library only."""
+from fractions import Fraction
 import itertools, random
 rng = random.Random(7)
 
@@ -114,3 +115,49 @@ for trial in range(40):
     predicted = nu / (b * (1 - p * d))
     stock_miss = max(stock_miss, abs(total / runs - predicted) / predicted)
 print("max |e + o - (1 - p(1 - l))|:", sum_miss, "| max relative stock error (simulated):", round(stock_miss, 3))
+
+# 26 Nov 2026 additions: N-file scaling, stale-pointer cap, known-name counterexample,
+# absent/missing pooling identity, and multi-session writer contamination.
+k0 = 3
+n_scale_bad = 0
+for trial in range(50000):
+    V = rng.uniform(1.0, 10.0); c = rng.uniform(0.0, V * 0.9); L = rng.uniform(0.5, 20.0)
+    k1 = rng.uniform(0.05, 1.0); q0 = rng.uniform(0.01, 0.99); N = rng.randint(5, 80)
+    M = N - k0
+    eu_unguided = (1 - q0) * (V - c) - k1 * (M + 1) / 2.0
+    eu_blind = (1 - q0) * V - q0 * L - c
+    n_crit = k0 - 1 + 2.0 * q0 * (L + c) / k1
+    if abs(N - n_crit) > 1e-6:
+        n_scale_bad += (eu_unguided > eu_blind) != (N < n_crit)
+    eu_ptr = (1 - q0) * (V - c) - k1
+    if abs(q0 - k1 / (L + c)) > 1e-6:
+        n_scale_bad += (eu_ptr > eu_blind) != (q0 > k1 / (L + c))
+stale_viol = 0
+for trial in range(5000):
+    eps, s, r_man = rng.random(), rng.random(), rng.random()
+    stale_viol += (r_man * (1 - eps) * s) > (1 - eps) * s + 1e-12
+# Known-name counterexample: predictable filename beats uniform m / (N - k0)
+assert Fraction(1, 1) > Fraction(2, 40 - k0)
+# Absent/missing pooling exact Fraction identity: o_absent + e_missing == 1 vs 1 - p separated
+for num_p in range(1, 11):
+    p_f = Fraction(num_p, 10)
+    for num_d in range(0, 11):
+        d_f = Fraction(num_d, 10)
+        assert p_f * d_f + ((1 - p_f) + p_f * (1 - d_f)) == Fraction(1, 1)
+    assert p_f * 0 + ((1 - p_f) + p_f * (1 - 1)) == 1 - p_f
+writer_miss = 0.0
+for trial in range(20):
+    p, d = rng.uniform(0.5, 1.0), rng.uniform(0.2, 0.85)
+    b, nu_base, eta = rng.uniform(0.25, 0.8), 1.0, rng.uniform(0.2, 1.5)
+    sf = sm = tf = tm = 0; burn, runs = 400, 3000
+    for step in range(burn + runs):
+        sf = sum(1 for _ in range(sf) if not (rng.random() < b and not (rng.random() < p and rng.random() < d)))
+        sm = sum(1 for _ in range(sm) if not (rng.random() < b and not (rng.random() < p and rng.random() < d)))
+        sf += 1 + int(eta) + (1 if rng.random() < (eta - int(eta)) else 0)
+        sm += 1
+        if step >= burn: tf += sf; tm += sm
+    pf, pm = (nu_base + eta) / (b * (1 - p * d)), nu_base / (b * (1 - p * d))
+    writer_miss = max(writer_miss, abs(tf / runs - pf) / pf, abs(tm / runs - pm) / pm)
+assert n_scale_bad == 0 and stale_viol == 0 and writer_miss < 0.1
+print("N-file scaling mismatches:", n_scale_bad, "| stale-pointer violations:", stale_viol,
+      "| absent+missing pooled exact 1: OK | writer-stock max rel err:", round(writer_miss, 3))

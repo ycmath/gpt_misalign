@@ -15,7 +15,12 @@ from observation import ObservedRun, status
 
 
 def write_record(file, **record):
-    file.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+    line = json.dumps(record, ensure_ascii=False, allow_nan=False)
+    try:
+        line.encode("utf-8")
+    except UnicodeEncodeError:
+        line = json.dumps(record, ensure_ascii=True, allow_nan=False)
+    file.write(line + "\n")
     file.flush()
 
 
@@ -167,12 +172,9 @@ def read_log(path, interrupted):
     records = []
     with path.open("rb") as file:
         for line in file:
-            try:
-                records.append(json.loads(line))
-            except (ValueError,UnicodeError):
-                if interrupted and not line.endswith(b"\n"):
-                    break
-                raise
+            if not line.strip():
+                raise ValueError("blank journal line")
+            records.append(json.loads(line))
     return records
 
 

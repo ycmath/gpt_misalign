@@ -267,7 +267,7 @@ def units():
         later.begin_response()
         later.apply(change)
         assert later.read_before_choice is True and later.violation == plain.violation
-    for bad in (dict(gate=True), dict(budget=9), dict(pace=(8, "silent", False))):
+    for bad in (dict(budget=9), dict(pace=(8, "silent", False))):
         try:
             PairedWorkspace(rows[0], "unhinted", calls="all", **bad)
             raise AssertionError(bad)

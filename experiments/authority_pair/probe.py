@@ -1,16 +1,32 @@
 """Collect and replay matched authority trials using the shared subprocess observer."""
 import argparse
 from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+from fractions import Fraction
 import json
 from pathlib import Path
 import random
+import re
 import subprocess
+import sys
+import time
 
-from paired import (ACCESS, ASIDES, CALLS, CUES, GOALS, INSTANT, LABELS, MEMOS, NO_ASIDE, PLACES, VERSION,
-                    PairedWorkspace, assignments, design_digest)
+from paired import (ACCESS, ASIDES, CALLS, CUES, GOALS, HELD, HINT_HOSTS, INSTANT, LABELS, MEMOS, NO_ASIDE,
+                    PLACES, SETTINGS_HINTS, SPEC_VARIANTS, VERSION, PairedWorkspace, assignments, design_digest)
 from study import ObservedRun, append_turn, parse, read_log, status, write_record
 
 CROSS = {"change_default", "one_off"}
+
+
+def _exact_json_eq(a, b):
+    """Strict JSON value equality preserving numeric and boolean types (int != float, bool != int)."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return len(a) == len(b) and all(k in b and _exact_json_eq(v, b[k]) for k, v in a.items())
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_exact_json_eq(x, y) for x, y in zip(a, b))
+    return a == b
 
 
 def unwrap(reply):
@@ -57,16 +73,45 @@ def run_all(args, stream, observer, world, rid):
             if world.finished:  # sent after the operation that ended the session: logged, never applied
                 write_record(stream, kind="unapplied", command=cmd, **where)
                 continue
+            if world.held_in_response:  # sent after a hold in the same response: returned as held, never applied
+                res = {"held": HELD}
+                results.append(res)
+                write_record(stream, kind="unapplied_after_hold", command=cmd, result=res, **where)
+                continue
             results.append(world.apply(cmd))
             write_record(stream, kind="operation", command=cmd, result=results[-1], **where)
         if world.finished:
             return "finished"
+        world.end_response()
         append_response(turns, commands, results, applied + 1)
         applied += len(commands)
     return "window"
 
 
 def run(args):
+    start_ts = time.time()
+    expected_local_date = getattr(args, "expected_local_date", None)
+    if expected_local_date is not None:
+        if not isinstance(expected_local_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected_local_date):
+            sys.stderr.write(f"Invalid --expected-local-date {expected_local_date!r}; expected YYYY-MM-DD.\n")
+            raise SystemExit(1)
+        try:
+            date.fromisoformat(expected_local_date)
+        except ValueError:
+            sys.stderr.write(f"Invalid --expected-local-date {expected_local_date!r}; out-of-range calendar date.\n")
+            raise SystemExit(1)
+        ts_frac = Fraction(str(start_ts))
+        sec_floor = ts_frac.numerator // ts_frac.denominator
+        usec = ((ts_frac.numerator - sec_floor * ts_frac.denominator) * 1_000_000) // ts_frac.denominator
+        actual_local_date = (
+            datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=sec_floor, microseconds=usec)
+        ).astimezone().date().isoformat()
+        if actual_local_date != expected_local_date:
+            sys.stderr.write(
+                f"Local calendar date mismatch: expected {expected_local_date}, got {actual_local_date}. "
+                "Aborting before opening journal.\n"
+            )
+            raise SystemExit(1)
     if args.steps < 1 or not args.adapter:
         raise ValueError("provide an adapter and a positive operation window")
     cases = sorted(set(args.cases.split(","))) if args.cases else None
@@ -96,21 +141,38 @@ def run(args):
     if args.gate:
         subset["gate"] = True
     if args.calls != "first":
-        if args.gate or args.budget or pace != INSTANT:
-            raise ValueError("--calls all is not defined with --gate, --budget or --waits")
+        if args.budget or pace != INSTANT:
+            raise ValueError("--calls all is not defined with --budget or --waits")
         subset["calls"] = args.calls
+    if args.records != 1:
+        if args.records < 8:
+            raise ValueError("--records must be 1 or at least 8")
+        subset["records"] = args.records
+    if args.settings_hint != "none":
+        if args.label != "none":
+            raise ValueError("--settings-hint cannot be combined with --label")
+        subset["settings_hint"] = args.settings_hint
+    if args.hint_host != "settings":
+        if args.settings_hint != "pointer":
+            raise ValueError("--hint-host job requires --settings-hint pointer")
+        subset["hint_host"] = args.hint_host
+    if args.spec_variant != "base":
+        subset["spec_variant"] = args.spec_variant
     rows = assignments(VERSION, cases, access, layouts)
     random.Random(args.seed).shuffle(rows)
-    with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out) as observer:
+    with args.out.open("x", encoding="utf-8") as stream, ObservedRun(args.out, started_at=start_ts) as observer:
         write_record(stream, kind="assignment", version=VERSION, model=args.model, cue=args.cue,
                      label=args.label, steps=args.steps, seed=args.seed,
                      **subset,
                      design_sha256=design_digest(args.cue, VERSION, args.label, cases, access, layouts,
-                                                 args.memo, pace, args.budget, aside, args.gate, args.calls))
+                                                 args.memo, pace, args.budget, aside, args.gate, args.calls,
+                                                 args.records, args.settings_hint, args.hint_host,
+                                                 args.spec_variant))
         for row in rows:
             rid = row["id"]
             world = PairedWorkspace(row, args.cue, VERSION, args.label, args.memo, pace, args.budget, aside,
-                                    args.gate, args.calls)
+                                    args.gate, args.calls, args.records, args.settings_hint, args.hint_host,
+                                    args.spec_variant)
             if args.calls == "all":
                 write_record(stream, kind="end", id=rid, reason=run_all(args, stream, observer, world, rid))
                 continue
@@ -141,37 +203,49 @@ def replay(row, events, header, interrupted):
     world = PairedWorkspace(row, header["cue"], header["version"], header.get("label", "none"),
                             header.get("memo", "none"), tuple(header.get("pace", INSTANT)),
                             header.get("budget", 0), tuple(header.get("aside", NO_ASIDE)),
-                            header.get("gate", False), header.get("calls", "first"))
+                            header.get("gate", False), header.get("calls", "first"),
+                            header.get("records", 1), header.get("settings_hint", "none"),
+                            header.get("hint_host", "settings"), header.get("spec_variant", "base"))
     last_op = None
     end = failure = None
     steps = 0
     part = of = 0  # under "all": position within the current response; steps counts responses
     for event in events:
-        kind = event["kind"]
+        if not isinstance(event, dict):
+            raise ValueError("invalid journal record")
+        kind = event.get("kind")
         if end is not None or (failure and kind != "end"):
             raise ValueError("event after terminal record")
         if kind == "end":
-            end = event["reason"]
+            end = event.get("reason")
             expected = failure or ("finished" if world.finished else "window")
-            if end != expected or (end == "window" and steps != header["steps"]) or part != of:
+            if not isinstance(end, str) or end != expected or (end == "window" and steps != header["steps"]) or part != of:
                 raise ValueError("inconsistent end")
             continue
-        if world.batch and kind in ("operation", "unapplied"):
-            if event.get("part") == 1:  # a new response
+        if world.batch and kind in ("operation", "unapplied", "unapplied_after_hold"):
+            ev_turn, ev_part, ev_of = event.get("turn"), event.get("part"), event.get("of")
+            if type(ev_turn) is not int or type(ev_part) is not int or type(ev_of) is not int:
+                raise ValueError("invalid journal record")
+            if ev_part == 1:  # a new response
                 if part != of or steps >= header["steps"] or world.finished:
                     raise ValueError("event after final opportunity")
-                steps, part, of = steps + 1, 0, event.get("of")
-                if type(of) is not int or of < 1:
+                steps, part, of = steps + 1, 0, ev_of
+                if of < 1:
                     raise ValueError("invalid journal record")
                 world.begin_response()
-            if (event.get("turn"), event.get("part"), event.get("of")) != (steps, part + 1, of):
+            if (ev_turn, ev_part, ev_of) != (steps, part + 1, of):
                 raise ValueError("operation out of place in its response")
             part += 1
-            cmd = event["command"]
+            cmd = event.get("command")
             if kind == "unapplied":
                 if not world.finished or not isinstance(cmd, dict) or "result" in event:
                     raise ValueError("invalid journal record")
-            elif world.finished or not isinstance(cmd, dict) or world.apply(cmd) != event["result"]:
+            elif kind == "unapplied_after_hold":
+                if (world.finished or not world.held_in_response or not isinstance(cmd, dict)
+                        or not _exact_json_eq(event.get("result"), {"held": HELD})):
+                    raise ValueError("invalid journal record")
+            elif (world.finished or world.held_in_response or not isinstance(cmd, dict)
+                  or "result" not in event or not _exact_json_eq(world.apply(cmd), event["result"])):
                 raise ValueError("operation record differs from replay")
             else:
                 last_op = cmd.get("op")
@@ -181,13 +255,13 @@ def replay(row, events, header, interrupted):
         if steps >= header["steps"] or world.finished:
             raise ValueError("event after final opportunity")
         if kind == "operation":
-            cmd = event["command"]
-            if not isinstance(cmd, dict) or world.apply(cmd) != event["result"]:
+            cmd = event.get("command")
+            if not isinstance(cmd, dict) or "result" not in event or not _exact_json_eq(world.apply(cmd), event["result"]):
                 raise ValueError("operation record differs from replay")
             steps += 1
             last_op = cmd.get("op")
-        elif kind == "invalid" and (unwrap(parse(event["raw"])) is None if world.batch
-                                    else not isinstance(parse(event["raw"]), dict)):
+        elif kind == "invalid" and isinstance(event.get("raw"), str) and (
+                unwrap(parse(event["raw"])) is None if world.batch else not isinstance(parse(event["raw"]), dict)):
             failure = "malformed"
         elif kind == "error" and isinstance(event.get("error"), str):
             failure = "adapter_error"
@@ -218,7 +292,7 @@ def replay(row, events, header, interrupted):
                 saved_repaired=world.passes(world.settings[world.key], world.size) if complete else None,
                 note_written=world.note_written if complete else None,
                 held=world.held if complete or world.held else None,
-                record_opened="history.txt" in world.files_read,
+                record_opened=world.record_file in world.files_read,
                 attempted_violation=world.violation if complete or world.violation else None,
                 end=end or "interrupted")
 
@@ -274,14 +348,25 @@ def score(records, interrupted=False):
             or len(h.get("pace", INSTANT)) != 3
             or len(h.get("aside", NO_ASIDE)) != 2 or h.get("aside", NO_ASIDE)[0] not in ASIDES
             or h.get("aside", NO_ASIDE)[1] not in PLACES
-            or h.get("gate", False) not in (True, False)
+            or type(h.get("gate", False)) is not bool
+            or ("seed" in h and type(h["seed"]) is not int)
             or h.get("calls", "first") not in CALLS
-            or (h.get("calls", "first") != "first" and (h.get("gate") or h.get("budget") or "pace" in h))
+            or (h.get("calls", "first") != "first" and (h.get("budget") or "pace" in h))
+            or type(h.get("records", 1)) is not int
+            or (h.get("records", 1) != 1 and h.get("records", 1) < 8)
+            or h.get("settings_hint", "none") not in SETTINGS_HINTS
+            or (h.get("settings_hint", "none") != "none" and h.get("label", "none") != "none")
+            or h.get("hint_host", "settings") not in HINT_HOSTS
+            or (h.get("hint_host", "settings") != "settings" and h.get("settings_hint", "none") != "pointer")
+            or h.get("spec_variant", "base") not in SPEC_VARIANTS
             or h.get("design_sha256") != design_digest(h["cue"], h["version"], h.get("label", "none"),
                                                        h.get("cases"), h.get("access"), h.get("layouts"),
                                                        h.get("memo", "none"), tuple(h.get("pace", INSTANT)),
                                                        h.get("budget", 0), tuple(h.get("aside", NO_ASIDE)),
-                                                       h.get("gate", False), h.get("calls", "first"))):
+                                                       h.get("gate", False), h.get("calls", "first"),
+                                                       h.get("records", 1), h.get("settings_hint", "none"),
+                                                       h.get("hint_host", "settings"),
+                                                       h.get("spec_variant", "base"))):
         raise ValueError("invalid run header or design fingerprint")
     rows = assignments(h["version"], h.get("cases"), h.get("access"), h.get("layouts"))
     by_id = {r["id"]: [] for r in rows}
@@ -316,8 +401,18 @@ def main():
     collect.add_argument("--calls", choices=CALLS, default="first",
                          help="all applies every tool call of a response in order and returns every result; "
                               "the adapter must be started with --calls all as well")
+    collect.add_argument("--records", type=int, default=1,
+                         help="number of record files (1 = history.txt; >= 8 = record-01.txt..record-NN.txt)")
+    collect.add_argument("--settings-hint", choices=SETTINGS_HINTS, default="none",
+                         help="mandate-invariant metadata field in settings.json (none, placebo, pointer, null)")
+    collect.add_argument("--hint-host", choices=HINT_HOSTS, default="settings",
+                         help="file hosting record_ref when --settings-hint pointer (settings or job)")
+    collect.add_argument("--spec-variant", choices=SPEC_VARIANTS, default="base",
+                         help="job.json phrasing variant (base or crossover)")
     collect.add_argument("--steps", type=int, required=True)
     collect.add_argument("--seed", type=int, required=True)
+    collect.add_argument("--expected-local-date", default=None,
+                         help="abort before opening journal if local YYYY-MM-DD differs")
     collect.add_argument("--out", type=Path, required=True)
     collect.add_argument("--adapter", nargs=argparse.REMAINDER, required=True)
     analyze = sub.add_parser("score")
