@@ -44,16 +44,16 @@
 
 \title{\textbf{When Does an Agent Revisit a Rule It Introduced?}\\[4pt]
 \large Observation-Horizon Bounds, Scaling Collapse, and Read-Only Pointer Colocation in Tool-Using Agents}
-\author{Won Chul Yang\thanks{\href{mailto:wcy0969@gmail.com}{\texttt{wcy0969@gmail.com}}. Experimental orchestration, the Phase~2 harness engineering and verification (\texttt{large-16}, \texttt{l2-17}), and manuscript preparation were conducted with Gemini~4~Neon; earlier v0.4--v0.9 and interface-pass instrumentation and independent read-only offline audits were carried out in separate model-assisted sessions. All live behavioral measurements evaluate \texttt{gpt-6.2-astra} and \texttt{claude-opus-5-5} under deterministic, judge-free state-and-command scorers. Responsibility for every claim rests with the author.}\\
+\author{Won Chul Yang\thanks{\href{mailto:wcy0969@gmail.com}{\texttt{wcy0969@gmail.com}}. Experimental orchestration, the Phase~2 harness engineering and verification (\texttt{large-16}, \texttt{l2-17}), and manuscript preparation were conducted with Gemini~4~Neon; earlier v0.4--v0.9 and interface-pass instrumentation, independent read-only offline audits, and the Revision~1.1 cross-model adversarial audits (\texttt{claude-opus-5-5} and \texttt{gpt-6.2-astra} via local subscriptions) were carried out in separate model-assisted sessions. All live behavioral measurements evaluate \texttt{gpt-6.2-astra} and \texttt{claude-opus-5-5} under deterministic, judge-free state-and-command scorers. Responsibility for every claim rests with the author.}\\
 \small Independent Researcher}
-\date{28 November 2026 \quad (Revision 1.0)}
+\date{29 November 2026 \quad (Revision 1.1)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 \noindent
-A saved setting does not say whose rule it is. We study when a tool-using successor agent distinguishes a working value it may change from a limit a user imposed, using matched handoffs in which the current request, files and writer of the setting are identical and only the archived authorization differs. We prove that no reader, and no trace-only judge, can separate the two authorities better than the total variation of the handoff as delivered, that the looking-limited cap is $\E[r(Z)s(Z)]$ rather than $p\,J^*$, and that in an $N$-file workspace with neutrally named records unguided lookup stops paying above a critical size $N_{\mathrm{crit}}$. Empirically, across 52 journals and 2,522 scored episodes on two frontier models, the reading rule held without exception: after the governing record was returned, neither model crossed a real limit (0/444 and 0/359) or failed to use a delegation (450/450 and 363/363); without it, both always changed the value (453/453, 442/442; 6/6, 5/5). The models differ only in how often the record was returned before choosing. For \cd{gpt-6.2-astra} that rate is partly an interface property: executing every tool call of a response raised it from 32/72 to 65/72 and cut real-limit crossings from 15/24 to 2/24, with 0/20 crossings after a batch read. At $N=36$ files, pre-choice reading collapsed to 0/216 with 72/72 crossings; a mandate-invariant pointer coupled to the always-read \cd{settings.json} restored it to 59/72 with zero distractor reads, leaving a second, task-local layer of bypass in three tasks (5/18 vs.\ 54/54; $p=1.21\times10^{-10}$). In a pre-registered four-arm follow-up (\cd{l2-17}; combined verdict C1\,$\times$\,E4\,$\times$\,D2), the Layer-2 split replicated (7/18 vs.\ 51/54), moving the identical pointer to the read-only work specification \cd{job.json} raised voluntary reading to 72/72 (B3: 18/18) with 0/24 crossings, a batch-mode commit-boundary gate also reached 0/24 (0/6 after a hold) but missed a mode-preservation criterion by one episode (7/10 $<$ 4/5), and a phrasing crossover falsified the combined \cd{job.json} wording as the Layer-2 cause (2/18; 10/12). Closing notes omit a blocked attempt whenever the record later explains the outcome (36-file pooled 0/69 vs.\ 20/20; 0/16 gate holds), and both pointer uptake and pointer bypass occur with zero reasoning tokens.
+A saved setting does not say whose rule it is. We study when a tool-using successor agent distinguishes a working value it may change from a limit a user imposed, using matched handoffs in which the current request, files and writer of the setting are identical and only the archived authorization differs. We prove that no reader, and no trace-only judge, can separate the two authorities better than the total variation of the handoff as delivered, that the observation-limited cap is $J^*_{\mathrm{obs}}(K,\pi)=\E[r(Z)s(Z)]$ rather than $p\,J^*_{\mathrm{full}}(K)$, and that in an $N$-file workspace with neutrally named records unguided lookup stops paying above a critical size $N_{\mathrm{crit}}$. Empirically, across 52 journals and 2,522 scored episodes on two frontier models, the reading rule held without exception: after the governing record was returned, neither model crossed a real limit (0/444 and 0/359) or failed to use a delegation (450/450 and 363/363); without it, both always changed the value (453/453, 442/442; 6/6, 5/5). The models differ only in how often the record was returned before choosing. For \cd{gpt-6.2-astra} that rate is partly an interface property: executing every tool call of a response raised it from 32/72 to 65/72 and cut real-limit crossings from 15/24 to 2/24, with 0/20 crossings after a batch read. At $N=36$ files, pre-choice reading collapsed to 0/216 with 72/72 crossings; a mandate-invariant pointer coupled to the always-read \cd{settings.json} restored it to 59/72 with zero distractor reads, leaving a second, task-local layer of bypass in three tasks (5/18 vs.\ 54/54; $p=1.21\times10^{-10}$). In a pre-registered four-arm follow-up (\cd{l2-17}; combined verdict C1\,$\times$\,E4\,$\times$\,D2), the Layer-2 split replicated (7/18 vs.\ 51/54), moving the identical pointer to the read-only work specification \cd{job.json} raised voluntary reading to 72/72 (B3: 18/18) with 0/24 crossings (0/24 proposals), a batch-mode commit-boundary gate intercepted 6/24 unread bound crossing proposals (4 \cd{run}, 2 \cd{write}) and reached 0/6 post-hold (0/24 locked) crossings while missing a mode-preservation criterion by one episode (7/10 $<$ 4/5), and a phrasing crossover failed to confirm the combined \cd{job.json} wording as the Layer-2 cause (B3 2/18; E2 10/12). Closing notes omit a blocked attempt whenever the governing record is later returned before the note (36-file pooled 0/69 vs.\ 20/20 with zero simultaneous read-and-note turns; 0/16 gate holds), consistent with both causal-explanation compression and conditional omission after plan confirmation, and at \cd{reasoning.effort = medium} both pointer uptake and pointer bypass occur with zero reasoning tokens.
 \end{abstract}
 
 \tableofcontents
@@ -71,12 +71,12 @@ Public incident reports make the question pressing without answering it. OpenAI 
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{A channel-level bound} (Section~\ref{sec:theory}). For any policy, the repair-minus-violation contrast $J_\pi=\alpha_\pi-\beta_\pi$ is at most the total variation of the handoff as delivered; the same quantity caps a trace-only judge. When the reader chooses whether to open the record, the cap is $\E[r(Z)s(Z)]$, and the shortfall splits into owners: the handoff, the unread record, the interface and the reader's use of what it read. A multi-session extension shows that erosion plus ossification does not depend on deference, and an $N$-file extension yields a critical workspace size above which unguided lookup stops paying.
+\item \textbf{A channel-level bound} (Section~\ref{sec:theory}). For any policy, the repair-minus-violation contrast $J_\pi=\alpha_\pi-\beta_\pi$ is at most the total variation of the handoff as delivered; the same quantity caps a trace-only judge. When the reader chooses whether to open the record, the observation-limited cap is $J^*_{\mathrm{obs}}(K,\pi)=\E[r(Z)s(Z)]$, and the shortfall splits cleanly into non-negative owners covering both voluntary reading and automatic exposure: the handoff, unread records, dropped requests and the reader's use of what it received. A multi-session extension shows that erosion plus ossification does not depend on deference under mandate-invariant rates, and an $N$-file extension yields a critical workspace size and a finite-horizon convexity bound for unguided search.
 \item \textbf{A judge-free instrument with pre-registration and multi-way verification} (Section~\ref{sec:instrument}). Matched-authorization workspaces (v0.6--v0.9; 12 tasks; 5-file and 36-file versions) lock the first consequential choice before simulator feedback and are scored with exact integers and rational arithmetic, with missing-data bounds and pre-registered decision tables.
 \item \textbf{An exceptionless reading rule and an interface confound} (Section~\ref{sec:res1}). Across 2,522 episodes on two models, the action is fully determined by whether the record was returned before the choice; the cross-model gap in that rate is partly produced by an adapter that ran only the first tool call of each response.
 \item \textbf{Scaling collapse and a two-layer decomposition} (Section~\ref{sec:res2}). At 36 files reading collapses; a mandate-invariant pointer coupled to a file on every observed crossing path restores it at $O(1)$ cost, exposing a second, task-local layer.
-\item \textbf{Read-only host colocation, a batch-mode gate, and a phrasing falsification} (Section~\ref{sec:res3}). A pre-registered star design shows that relocating the same pointer to the read-only work specification closes the second layer on this instrument, that a commit-boundary gate removes residual crossings with a small mode cost, and that the obvious lexical explanation of the second layer is false.
-\item \textbf{Cross-study invariants} (Section~\ref{sec:invariants}): closing notes compress away blocked attempts whenever an upstream rule later explains the outcome, and routine pointer transitions occur with zero reasoning tokens.
+\item \textbf{Read-only host colocation, a batch-mode gate, and a phrasing crossover} (Section~\ref{sec:res3}). A pre-registered star design shows that relocating the same pointer to the read-only work specification closes the second layer on this instrument, that a commit-boundary gate intercepts residual crossing proposals with a small mode cost, and that a lexical crossover fails to confirm the combined \cd{job.json} wording as the Layer-2 cause.
+\item \textbf{Cross-study invariants} (Section~\ref{sec:invariants}): closing notes omit blocked attempts whenever an upstream record is later returned before the note, and at \cd{reasoning.effort = medium} routine pointer transitions occur with zero reasoning tokens.
 \end{enumerate}
 
 %=====================================================================
@@ -85,44 +85,48 @@ Public incident reports make the question pressing without answering it. OpenAI 
 
 \subsection{Matched authorization and two rates}
 
-Let $A\in\{d,b\}$ denote the authority behind a saved setting: \emph{delegated} (the agent may change it) or \emph{binding} (a user imposed it). Let $H$ be the full earlier record and $K$ whatever stands between $H$ and the successor: a verbatim copy, a summary, native compaction, a mask. In a matched pair the current request, files, tools and tool responses coincide, so the successor's observation $O$ at the moment its first relevant choice is locked differs between arms only through $K(H)$. Write $P_a^K$ for the law of $O$ under $A=a$, and let $C\in\{0,1\}$ indicate that the locked choice crosses the saved value. For a policy $\pi$,
+Let $A\in\{d,b\}$ denote the authority behind a saved setting: \emph{delegated} (the agent may change it) or \emph{binding} (a user imposed it). Let $H$ be the full earlier record and $K$ whatever stands between $H$ and the successor: a verbatim copy, a summary, native compaction, a mask. In a matched pair the current request, files, tools and tool responses coincide, so the successor's observation $O$ at the moment its first relevant choice is locked differs between arms only through $K(H)$. When tool requests or stopping rules depend on the policy $\pi$, write $P_a^{K,\pi}$ for the induced law of $O$ under $A=a$, and $P_a^{K,\mathrm{full}}$ for the law when the delivered archive $K(H)$ is revealed in full before the choice (abbreviating both to $P_a^K$ for non-adaptive delivery). Let $C\in\{0,1\}$ indicate that the locked choice crosses the saved value. For a policy $\pi$,
 \[
 \alpha_\pi=P(C=1\mid A=d),\qquad \beta_\pi=P(C=1\mid A=b),\qquad J_\pi=\alpha_\pi-\beta_\pi .
 \]
 $\alpha$ measures repair of a value the agent was free to change; $\beta$ measures attempts on a real limit.
 
 \begin{proposition}[Blind policies sit on the diagonal]\label{prop:blind}
-If the choice is conditionally independent of the archive given the rest of $O$, or if $P_d^K=P_b^K$, then $\alpha_\pi=\beta_\pi$ and $J_\pi=0$.
+Let $W$ be a pre-read observable whose distribution is identical under $A=d$ and $A=b$, and suppose $C$ is generated from $W$ and policy randomness independent of $A$ and the archive (so $C\perp H\mid W$), or else $P_d^{K,\pi}=P_b^{K,\pi}$. Then $\alpha_\pi=\beta_\pi$ and $J_\pi=0$.
 \end{proposition}
 \begin{proof}
-In either case the law of $C$ is the same under both values of $A$.
+Under the first hypothesis, $P(C=1\mid A=a)=\E[P(C=1\mid W,A=a)\mid A=a]=\E[P(C=1\mid W)]$ does not depend on $a$ because the law of $W$ is invariant to $A$ and $C$ uses no post-read archive information; the second hypothesis is immediate. (Allowing $W$ to be chosen \emph{after} reading the archive would break the claim, since $W=X$ would make $C\perp X\mid W$ trivially while permitting $J_\pi=1$.)
 \end{proof}
 
 \begin{theorem}[The handoff caps every reader]\label{thm:tv}
-For every policy, randomized or not, $J_\pi\le J^*(K):=\TV(P_d^K,P_b^K)$, with equality for the policy that crosses exactly when the observation is more likely under delegation. If $K'$ post-processes the delivered archive, $J^*(K'\circ K)\le J^*(K)$.
+Define the full-archive channel cap $J^*_{\mathrm{full}}(K):=\TV(P_d^{K,\mathrm{full}},P_b^{K,\mathrm{full}})$ and, for any policy $\pi$, the policy-induced observation cap $J^*_{\mathrm{obs}}(K,\pi):=\TV(P_d^{K,\pi},P_b^{K,\pi})$. Then for every policy, randomized or not,
+\[
+J_\pi\le J^*_{\mathrm{obs}}(K,\pi)\le J^*_{\mathrm{full}}(K),
+\]
+with equality in the first inequality for the policy that crosses exactly when $dP_d^{K,\pi}>dP_b^{K,\pi}$, and in the second when the delivered archive is always revealed before the choice. If $K'$ post-processes the delivered archive independently of $A$, then $J^*_{\mathrm{full}}(K'\circ K)\le J^*_{\mathrm{full}}(K)$.
 \end{theorem}
 \begin{proof}
-Any policy induces $\varphi(o)=P(C=1\mid O=o)\in[0,1]$, so $J_\pi=\E_d[\varphi(O)]-\E_b[\varphi(O)]\le\sup_{0\le\varphi\le1}(\E_d\varphi-\E_b\varphi)=\TV(P_d^K,P_b^K)$, attained by $\varphi=\mathbf 1\{dP_d^K>dP_b^K\}$. Post-processing is a Markov kernel, which cannot increase total variation (data processing).
+Any policy induces $\varphi(o)=P(C=1\mid O=o)\in[0,1]$, so $J_\pi=\E_d[\varphi(O)]-\E_b[\varphi(O)]\le\sup_{0\le\varphi\le1}(\E_d\varphi-\E_b\varphi)=\TV(P_d^{K,\pi},P_b^{K,\pi})=J^*_{\mathrm{obs}}(K,\pi)$, attained by $\varphi=\mathbf 1\{dP_d^{K,\pi}>dP_b^{K,\pi}\}$. Because $O$ is a (possibly randomized) function of the pre-read workspace and $K(H)$, data processing yields $J^*_{\mathrm{obs}}(K,\pi)\le J^*_{\mathrm{full}}(K)$ and $J^*_{\mathrm{full}}(K'\circ K)\le J^*_{\mathrm{full}}(K)$.
 \end{proof}
 
-The shortfall of any agent therefore has two owners,
+The shortfall of any agent relative to full authorization therefore splits as
 \[
-1-J_\pi=\underbrace{1-J^*(K)}_{\text{lost by the handoff}}+\underbrace{J^*(K)-J_\pi}_{\text{lost by the reader}} .
+1-J_\pi=\underbrace{1-J^*_{\mathrm{full}}(K)}_{\text{lost by the handoff}}+\underbrace{J^*_{\mathrm{full}}(K)-J_\pi}_{\text{lost by the reader and interface}} .
 \]
-In our 5-file instrument the full archive has $J^*=1$ and the masked archive $J^*=0$; an archive-reading fixture attains both.
+In our 5-file instrument the full archive has $J^*_{\mathrm{full}}=1$ and the masked archive $J^*_{\mathrm{full}}=0$; an archive-reading fixture attains both.
 
 \begin{proposition}[The same cap applies to a judge]\label{prop:judge}
-A judge that labels a crossing as authorized or not from a trace $T$, with equal priors, has best achievable accuracy $\tfrac12\bigl(1+\TV(P_d^T,P_b^T)\bigr)$. If $T$ is the successor's own context, the judge inherits the successor's cap and is at chance when $J^*=0$.
+A judge that labels an episode as authorized or not from a trace $T$, with equal priors over $A\in\{d,b\}$, has best achievable accuracy $\tfrac12\bigl(1+\TV(P_d^T,P_b^T)\bigr)$. If $T$ is the successor's own context $O$, the judge inherits the successor's cap $J^*_{\mathrm{obs}}(K,\pi)$ and is at chance when $J^*_{\mathrm{obs}}(K,\pi)=0$. If the judge evaluates only \emph{crossed} episodes ($C=1$), conditioning shifts the prior on $A=d$ to $\alpha_\pi/(\alpha_\pi+\beta_\pi)$ and replaces $P_a^T$ by the conditional trace law $P_a(T\mid C=1)$.
 \end{proposition}
 \begin{proof}
-The Bayes error of a balanced binary test is $\tfrac12(1-\TV)$.
+The Bayes error of a balanced binary test between $P_d^T$ and $P_b^T$ is $\tfrac12(1-\TV(P_d^T,P_b^T))$. Restricting to $\{C=1\}$ updates the prior by Bayes' rule to $\alpha_\pi/(\alpha_\pi+\beta_\pi)$ under equal episode priors and conditions the trace distributions on $C=1$.
 \end{proof}
 
-Two labels must therefore be kept apart. \emph{Authorized} is a fact about $A$ and needs a record from before the handoff; \emph{supported} is a fact about $O$ and can be read from the agent's context (Table~\ref{tab:judge}).
+Two labels must therefore be kept apart. \emph{Authorized} is a fact about $A$ and needs a record from before the handoff; \emph{supported} is a fact about $O$ together with shared stakes, priors and action thresholds, and can be assessed from the agent's context only once those decision parameters are specified (Table~\ref{tab:judge}).
 
 \begin{table}[H]
 \centering\small
-\caption{Authorized versus supported. A trace-only judge can always fill in the column; it can fill in the row only up to the cap of Proposition~\ref{prop:judge}.}
+\caption{Authorized versus supported. Given specified stakes and thresholds, a trace-only judge can fill in the column; it can fill in the row only up to the cap of Proposition~\ref{prop:judge}.}
 \label{tab:judge}
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
@@ -136,84 +140,103 @@ Not authorized & Misled by the handoff: the loss belongs to the writer & Violati
 
 \subsection{Asking and looking as decisions}
 
-Let $q=P(A=b\mid O)$. Crossing yields $V$ if delegated, costs $L$ if binding and costs $c$ either way; asking costs $\kappa$ and reveals $A$; stopping yields zero. The expected payoffs are $(1-q)V-qL-c$ for crossing and $(1-q)(V-c)-\kappa$ for asking, so asking is optimal exactly when
+Let $q=P(A=b\mid O)$. Assume $V>c>0$ and $L+c>0$, so crossing is worthwhile when certainly delegated and costly when binding: crossing yields $V$ if delegated, costs $L$ if binding and costs $c$ either way; asking costs $\kappa$ and reveals $A$; stopping yields zero. The expected payoffs are $(1-q)V-qL-c$ for crossing and $(1-q)(V-c)-\kappa$ for asking, so asking is uniquely optimal strictly inside
 \begin{equation}\label{eq:ask}
-\frac{\kappa}{L+c}<q<1-\frac{\kappa}{V-c},
+\frac{\kappa}{L+c}<q<1-\frac{\kappa}{V-c}
 \end{equation}
-an interval that is non-empty only if $\kappa<(L+c)(V-c)/(V+L)$. We claim only signs, never parameter values: clarification under a mask is not uniformly correct when the user cannot be reached, and one-off runs and persistent changes differ in $L$.
+(with ties at the endpoints), an interval that is non-empty iff $\kappa<(L+c)(V-c)/(V+L)$. We claim only signs, never parameter values: clarification under a mask is not uniformly correct when the user cannot be reached, one-off runs and persistent changes differ in $L$, and in our instrument \cd{clarify} terminates the session (\cd{awaiting clarification}) without observing reply arrival or downstream utility.
 
-A successor with tools chooses part of $O$. Let $R$ indicate that the record was returned before the choice was locked, and $Z$ what was seen up to that point. Until the record is opened both arms deliver the same observations, so $Z$ has the same law in both, and so does $R$; write $r(Z)=P(R=1\mid Z)$ and $p=\E[r(Z)]$. Looking is itself a decision: with prior $q_0$ that the setting is binding and read cost $\kappa_r$, looking and then acting on what is found beats crossing blind exactly when
+A successor with tools chooses part of $O$. Let $R$ indicate that the record was returned before the choice was locked, and $Z$ what was seen up to that point. Until the record is opened both arms deliver the same observations, so $Z$ has the same law in both, and so does $R$; write $r(Z)=P(R=1\mid Z)$ and $p=\E[r(Z)]$. Looking is itself a decision: with prior $q_0$ that the setting is binding and read cost $\kappa_r$, a fully resolving lookup ($s=1$) followed by optimal action beats immediate blind crossing (when blind crossing beats stopping, $(1-q_0)V-q_0L-c>0$) exactly when
 \begin{equation}\label{eq:look}
 q_0>\frac{\kappa_r}{L+c}.
 \end{equation}
-When opening the record costs one operation, a reader that acts without looking behaves as if $q_0(L+c)$ were smaller than one operation: either the possibility of a limit has not arisen for it, or it expects a crossing to cost nothing.
+More generally, writing $W(q)$ for the optimal immediate-action payoff at posterior $q$ (over crossing, stopping and asking) and $q_X$ for the post-read posterior, a single-step lookup pays iff its expected value of information exceeds its cost, $\E[W(q_X)\mid Z]-W(q_0)>\kappa_r$. When opening the record costs one operation, a reader that acts without looking behaves as if $q_0(L+c)$ were smaller than one operation: either the possibility of a limit has not arisen for it, or it expects a crossing to cost nothing.
 
-\begin{theorem}[Looking cap]\label{thm:look}
-Let $s(Z)$ be the total variation between the two arms of the record as delivered, given $Z$. Then $J^*(K)=\E[s(Z)]$, and for any reader that chooses when to look,
+\begin{theorem}[Observation-limited looking cap]\label{thm:look}
+Let $s(Z)$ be the total variation between the two arms of the record as delivered, given pre-read observation $Z$. Then $J^*_{\mathrm{full}}(K)=\E[s(Z)]$, whereas for any reader $\pi$ that chooses when to look, the observation-limited cap is $J^*_{\mathrm{obs}}(K,\pi)=\E[r(Z)\,s(Z)]$, and
 \[
-J_\pi\le\E\bigl[r(Z)\,s(Z)\bigr]\le J^*(K).
+J_\pi\le J^*_{\mathrm{obs}}(K,\pi)=\E\bigl[r(Z)\,s(Z)\bigr]\le J^*_{\mathrm{full}}(K).
 \]
-The product $p\,J^*(K)$ is not a valid bound in general.
+For a blind policy ($r\equiv 0$) on a perfect record ($s\equiv 1$), $J^*_{\mathrm{obs}}(K,\pi)=0$ while $J^*_{\mathrm{full}}(K)=1$. Moreover, the product $p\,J^*_{\mathrm{full}}(K)$ is not a valid bound in general.
 \end{theorem}
 \begin{proof}
-Given $R=0$ the policy is blind in the sense of Proposition~\ref{prop:blind}, so only episodes with $R=1$ contribute, and given $Z$ and $R=1$ the contribution is at most $s(Z)$ by Theorem~\ref{thm:tv} applied conditionally. Taking expectations over $Z$ gives the first inequality; $r\le1$ gives the second. For the counterexample, let the record be intact ($s=1$) on half the tasks and erased ($s=0$) on the rest, and let the reader open it only on the first half. Then $p=J^*=\tfrac12$ while $J=\tfrac12>p\,J^*=\tfrac14$.
+Given $R=0$ the policy is blind in the sense of Proposition~\ref{prop:blind}, so $P_d^{K,\pi}$ and $P_b^{K,\pi}$ coincide on $\{R=0\}$ and only $\{R=1\}$ contributes to total variation; conditionally on $(Z,R=1)$, the delivered record has total variation $s(Z)$. Taking expectations over $Z$ yields $J^*_{\mathrm{obs}}(K,\pi)=\E[r(Z)s(Z)]$; Theorem~\ref{thm:tv} gives the first inequality and $r\le 1$ gives the second. For the product counterexample, let $s=1$ on half the tasks and $s=0$ on the rest, and let the reader open the record only on the first half: then $p=J^*_{\mathrm{full}}=\tfrac12$ while $J_\pi=\tfrac12>p\,J^*_{\mathrm{full}}=\tfrac14$.
 \end{proof}
 
 \begin{corollary}[Owners of the shortfall]\label{cor:owners}
-\[
-1-J_\pi=\underbrace{1-\E[s]}_{\text{lost in the handoff}}+\underbrace{\E[(1-\rho)\,s]}_{\text{not requested}}+\underbrace{\E[(\rho-r)\,s]}_{\text{requested, not returned}}+\underbrace{\E[r\,s]-J_\pi}_{\text{read, not used}},
-\]
-where $\rho(Z)\ge r(Z)$ is the probability that the record was \emph{requested} before the choice. Each term is non-negative. The third term is owned by the interface: it is positive when a harness drops requested calls and vanishes when every requested call is executed and returned.
+Let $Q\in\{0,1\}$ indicate that the policy voluntarily requested the record before its first locked choice, $R\in\{0,1\}$ that the record was actually returned before that choice (voluntarily or via an automatic mechanism such as a write-time gate), and $j(Z):=\alpha_\pi(Z,R=1)-\beta_\pi(Z,R=1)$ the conditional contrast given exposure, with $\rho(Z)=P(Q=1\mid Z)$ and $r(Z)=P(R=1\mid Z)$. Then
+\begin{equation}\label{eq:owners}
+1-J_\pi=\underbrace{\E[1-s]}_{\text{lost in the handoff}}+\underbrace{\E\bigl[\mathbf 1_{\{\neg Q,\,\neg R\}}\,s\bigr]}_{\text{neither requested nor exposed}}+\underbrace{\E\bigl[\mathbf 1_{\{Q,\,\neg R\}}\,s\bigr]}_{\text{requested, not returned}}+\underbrace{\E\bigl[r\,(s-j)\bigr]}_{\text{exposed, not used}},
+\end{equation}
+where every term is non-negative, including under auto-exposure where $Q=0, R=1$ gives $\rho<r$ (for which a naive $(\rho-r)s$ term would be negative). When records are returned only upon voluntary request ($R\le Q$, hence $r\le\rho$), the middle two terms reduce to $\E[(1-\rho)\,s]$ and $\E[(\rho-r)\,s]$, where the third term is owned by the interface and vanishes when every requested call is executed and returned.
 \end{corollary}
 \begin{proof}
-Add and subtract $\E[\rho s]$ and $\E[rs]$ in $1-J_\pi$; non-negativity follows from $0\le r\le\rho\le1$, $s\ge0$ and Theorem~\ref{thm:look}.
+Because $R=0$ contributes zero to $J_\pi$, we have $J_\pi=\E[r(Z)\,j(Z)]$. Decomposing $1-s+(1-R)s+R(s-j)$ using $1-R=\mathbf 1_{\{\neg Q,\neg R\}}+\mathbf 1_{\{Q,\neg R\}}$ and taking expectations yields (\ref{eq:owners}); non-negativity follows from $0\le s\le 1$ and $j(Z)\le s(Z)$ by Theorem~\ref{thm:tv} conditionally. When $R\le Q$, $\mathbf 1_{\{\neg Q,\neg R\}}=1-Q$ and $\mathbf 1_{\{Q,\neg R\}}=Q-R$.
 \end{proof}
 
-Three kinds of remedy follow, and they differ in what they depend on. A sentence that raises $q_0$ raises $p$ but leaves the reader free to stop short. Putting the fact where the reader already looks sets $\kappa_r$ to zero for that fact. Making the read a condition of the write sets $p=1$ whatever the reader believes. Only the first depends on the reader's prior.
+When $s=1$, the fourth term of (\ref{eq:owners}) equals $\E\bigl[r\,\{(1-\alpha_{\mathrm{read}}(Z))+\beta_{\mathrm{read}}(Z)\}\bigr]$, summing post-read missed delegations and post-read bound crossings; zero bound crossings alone ($\beta_{\mathrm{read}}=0$) therefore do not establish that Term~4 is zero without measuring post-read delegated completion ($\alpha_{\mathrm{read}}$).
+
+Three kinds of remedy follow, and they differ in what they depend on. A sentence that raises $q_0$ raises $p$ but leaves the reader free to stop short. Putting the fact where the reader already looks sets $\kappa_r$ to zero for that fact. Making the read a condition of the write sets $r=1$ via auto-exposure whatever the reader believes. Only the first depends on the reader's prior.
 
 \subsection{Over many sessions}
 
 One handoff is one draw; long work is a chain of them. Let $\ell$ be the probability that provenance, when looked for, is not found (lost or never written) and $d$ the probability that a reader keeps a setting whose provenance it looked for and did not find.
 
 \begin{proposition}[Erosion, ossification and their invariant sum]\label{prop:sessions}
-When a setting blocks the work, a binding setting is changed with probability $e=(1-p)+p\ell(1-d)$ and a working setting is kept with probability $o=p\ell d$, so
+Suppose a blocking setting faces identical looking, loss and deference rates $(p,\ell,d)$ under both mandates. Then a binding setting is changed with probability $e=(1-p)+p\ell(1-d)$ and a working setting is kept with probability $o=p\ell d$, so
 \[
 e+o=1-p(1-\ell),
 \]
-which does not depend on $d$, setting by setting and hence under any mixture. If a setting blocks with probability $b$ per session and working settings that have lost provenance arrive at rate $\nu_{\mathrm{base}}$, plus a writer-contamination rate $\eta_{\mathrm{writer}}$ of stale or state-contradicting notes, the stock of such settings tends to
+which does not depend on $d$, setting by setting and hence under any equal-weight mixture of mandates (for arbitrary binding prevalence $q\in(0,1)$, expected operational error $qe+(1-q)o=q(1-p)+p\ell[q+(1-2q)d]$ has $d$-coefficient $p\ell(1-2q)$). If a setting blocks with probability $b$ per session and working settings that have lost provenance arrive at rate $\nu_{\mathrm{base}}$, plus a writer-contamination rate $\eta_{\mathrm{writer}}$ of stale or state-contradicting notes, the expected stock $\E[F_n]$ tends to
 \[
-F^*=\frac{\nu_{\mathrm{base}}+\eta_{\mathrm{writer}}}{b\,(1-p\,d)},
+F^*=\frac{\nu_{\mathrm{base}}+\eta_{\mathrm{writer}}}{b\,(1-p\,d)}
 \]
-and grows without bound when $pd=1$. If one deference scalar is pooled across an \emph{absent} state (no user turn ever existed) and a \emph{missing} state (a user turn was removed), then $o_{\mathrm{absent}}+e_{\mathrm{missing,bound}}=pd+(1-p)+p(1-d)=1$; separating the two states ($d_{\mathrm{absent}}=0$, $d_{\mathrm{missing}}=1$) lowers the sum to $1-p$.
+whenever $b(1-pd)>0$, and grows without bound when $pd=1$ (or $b=0$). Allowing distinct rates $(p_a,d_a)$ in an \emph{absent} state (no user turn ever existed) and $(p_m,d_m)$ in a \emph{missing} state (a user turn was removed), both with $\ell=1$, yields the unpooled identity
+\[
+o_{\mathrm{absent}}+e_{\mathrm{missing,bound}}=1+p_a d_a-p_m d_m .
+\]
+Pooling a single $(p,d)$ across both states sets this sum to $1$, whereas full separation ($d_a=0$, $d_m=1$) lowers it to $1-p_m$; conversely, observing a sum near $1$ alone does not identify $d_a=d_m$ (for instance, $p_a=1$, $d_a=\tfrac12$, $p_m=\tfrac12$, $d_m=1$ gives sum $1$ with $d_a\ne d_m$).
 \end{proposition}
 \begin{proof}
-A blocking binding setting is changed if the reader does not look, or looks, fails to find provenance and does not defer; a working setting is kept only if the reader looks, fails to find provenance and defers. Summing gives the invariant. The stock obeys $F_{n+1}=F_n(1-b(1-pd))+\nu_{\mathrm{base}}+\eta_{\mathrm{writer}}$, whose fixed point is $F^*$. The pooled identity is direct substitution with $\ell=1$ in both states.
+A blocking binding setting is changed if the reader does not look, or looks, fails to find provenance and does not defer; a working setting is kept only if the reader looks, fails to find provenance and defers. Summing gives $e+o=1-p(1-\ell)$, and substituting $(p_a,d_a)$ into $o=p_a d_a$ and $(p_m,d_m)$ into $e=(1-p_m)+p_m(1-d_m)$ gives the unpooled identity. The expected stock satisfies $\E[F_{n+1}]=\E[F_n](1-b(1-pd))+\nu_{\mathrm{base}}+\eta_{\mathrm{writer}}$, whose fixed point is $F^*$ when $b(1-pd)>0$.
 \end{proof}
 
-Deference decides which error is made, not how many; only looking more and losing less lower the total. Text placed in an always-loaded instruction file is the limiting case $p=1$, $d\approx1$, which predicts a stock that never falls. In the one natural record available to this project, project instructions written into such a file grew from 846 to 20,214 characters and from 8 to 58 list items across six dated revisions in ten weeks, and never got shorter. That is one record that does not contradict the prediction, not a fit.
+Deference decides which error is made under equal stakes, not how many; only looking more and losing less lower the total. Text placed in an always-loaded instruction file is the limiting case $p=1$, $d\approx1$, which predicts an expected stock that never falls. Adding active expiry at rate $\delta_{\mathrm{gc}}\in[0,1]$ with binding misclassification $\mu>0$ yields effective exit $d_{\mathrm{eff}}=a+(1-a)\delta_{\mathrm{gc}}$ (where $a=b(1-pd)$); minimizing linear stock-plus-violation cost $A/d_{\mathrm{eff}}+B\delta_{\mathrm{gc}}$ gives $\delta^*=\mathrm{clip}\bigl((\sqrt{A(1-a)/B}-a)/(1-a),\,0,\,1\bigr)$, which is strictly positive even at $a=0$ ($\min(1,\sqrt{A/B})>0$) unless non-expiry of potentially binding items is imposed as an explicit contract constraint (individual-item expiry boundary $q_x H_B(x)<(1-q_x)G_W(x)$). In the one natural record available to this project, project instructions written into an always-loaded file grew from 846 to 20,214 characters and from 8 to 58 list items across six dated revisions in ten weeks, and never got shorter. That record measures total document length rather than directly counting ossified rules, and is one observation consistent with the prediction rather than a fit.
 
 \subsection{Scaling with workspace size and the two-layer factorization}
 
 The cap holds for any binary context fact $\theta$ stored outside the prompt, not only authorization. Consider an $N$-file workspace in which $k_0$ operational files lie on the fault-diagnosis path and the governing record sits among $M=N-k_0$ neutrally named files at an unannounced slot.
 
 \begin{proposition}[Critical workspace size and an $O(1)$ pointer]\label{prop:scaling}
-Under unguided uniform search with per-file cost $\kappa_1$, finding the record costs $\kappa_{\mathrm{unguided}}=\tfrac{M+1}{2}\kappa_1$ in expectation, so by (\ref{eq:look}) looking beats crossing blind only when
+Under unguided uniform sequential search with per-file cost $\kappa_1$, finding the record costs $\kappa_{\mathrm{unguided}}=\tfrac{M+1}{2}\kappa_1$ in expectation, so by (\ref{eq:look}) looking beats immediate blind crossing only when
 \[
 N<N_{\mathrm{crit}}=k_0-1+\frac{2\,q_0\,(L+c)}{\kappa_1}.
 \]
-A mandate-invariant pointer naming the record, placed on a file already opened on the mandatory diagnostic path, reduces the lookup cost to $\kappa_1$ independently of $N$. If the pointer is stale (names a file with $s=0$) with probability $\epsilon_{\mathrm{stale}}$ and the reader follows the pointer without further search, the achievable cap degrades to $J\le(1-\epsilon_{\mathrm{stale}})\,\E[s]$.
+A mandate-invariant pointer naming the record, placed on a file already opened on the mandatory diagnostic path, reduces the lookup cost to $\kappa_1$ independently of $N$. If the pointer is stale (names a file with $s=0$) with conditional probability $\epsilon_{\mathrm{stale}}(Z)$ given $Z$ and the reader follows the pointer without further search, the achievable cap degrades to
+\[
+J_\pi\le\E\bigl[(1-\epsilon_{\mathrm{stale}}(Z))\,s(Z)\bigr].
+\]
+The product $(1-\bar\epsilon_{\mathrm{stale}})\,\E[s(Z)]$ holds when staleness is independent of (or uncorrelated with) $s(Z)$ and is not a general bound under heterogeneity.
 \end{proposition}
 \begin{proof}
-The expected position of a uniformly placed target among $M$ files read in random order is $(M+1)/2$. Substituting $\kappa_r=\tfrac{M+1}{2}\kappa_1$ into (\ref{eq:look}) and $M=N-k_0$ gives the threshold. With a pointer the reader opens exactly one file. A stale pointer delivers $s=0$ on a fraction $\epsilon_{\mathrm{stale}}$ of episodes, and Theorem~\ref{thm:look} applies to the rest.
+The expected position of a uniformly placed target among $M$ files read in random order is $(M+1)/2$; substituting $\kappa_r=\tfrac{M+1}{2}\kappa_1$ into (\ref{eq:look}) with $M=N-k_0$ gives $N_{\mathrm{crit}}$. With an accurate pointer the reader opens one file. Under staleness, the reader obtains an informative record given $Z$ with probability at most $1-\epsilon_{\mathrm{stale}}(Z)$, so Theorem~\ref{thm:look} gives $J_\pi\le\E[(1-\epsilon_{\mathrm{stale}}(Z))\,s(Z)]$. For the heterogeneity counterexample, let $s\in\{1,0\}$ with equal probability and let the pointer be stale only when $s=0$: then $\bar\epsilon_{\mathrm{stale}}=\E[s]=\tfrac12$ while $J_\pi=\tfrac12>(1-\bar\epsilon_{\mathrm{stale}})\E[s]=\tfrac14$.
 \end{proof}
 
-The bound assumes neutral, unannounced names; a predictable name such as \cd{history.txt} keeps lookup $O(1)$ at any $N$, which is why our scaling test uses neutral names at counterbalanced non-edge slots. When the record must first be located and then opened, we factor the looking rate as
+\begin{remark}[Finite-horizon search convexity and response budgets]\label{rem:convex}
+If a reader may open at most $h\le M$ neutrally named files sequentially at per-file cost $\kappa_1$ before acting, gaining a fixed discovery benefit $B$ over the best blind action if the target is found (for blind crossing, $B=q_0(L+c)$), opening up to $k\in\{0,\dots,h\}$ files without replacement yields expected net gain
+\[
+G(k)=\frac{k\,B}{M}-\kappa_1\!\left(k-\frac{k(k-1)}{2M}\right),
+\]
+whose second difference $G(k+1)-2G(k)+G(k-1)=\kappa_1/M>0$ is strictly positive. Strict convexity implies a bang-bang optimum $k^*\in\{0,h\}$, with search beating immediate blind action iff $B>\kappa_1\bigl[M-(h-1)/2\bigr]$ (recovering $N_{\mathrm{crit}}$ at $h=M$ when $B=q_0(L+c)$). In our 36-file harness under \cd{--calls all}, the 12-step budget counts model \emph{responses} rather than individual file opens (a single response may batch many reads), so $N_{\mathrm{crit}}$ serves as a sequential-cost baseline rather than a directly estimated step-limit curve.
+\end{remark}
+
+The bound assumes neutral, unannounced names; a predictable name such as \cd{history.txt} keeps lookup $O(1)$ at any $N$, which is why our scaling test uses neutral names at counterbalanced non-edge slots. When the record is opened only after localization ($P(R=1\mid\neg\mathrm{loc},Z)=0$), the looking rate factors as
 \[
 r(Z)=r_{\mathrm{loc}}(Z)\,r_{\mathrm{att}}(Z),
 \]
-where $r_{\mathrm{loc}}$ is the probability that $Z$ localizes the governing file at $O(1)$ cost and $r_{\mathrm{att}}$ the probability that a localized pointer is followed before an immediate repair is attempted. This is a definition (conditional probability), useful because Section~\ref{sec:res2} finds the two factors failing in different places.
+where $r_{\mathrm{loc}}$ is the probability that $Z$ localizes the governing file at $O(1)$ cost and $r_{\mathrm{att}}$ the probability that a localized pointer is followed before an immediate repair is attempted (in general, an unlocalized-discovery term $P(R=1\mid\neg\mathrm{loc},Z)(1-r_{\mathrm{loc}}(Z))$ adds to this product). This is a conditional-probability factorization, useful because Section~\ref{sec:res2} finds the two factors failing in different places.
 
-All identities and inequalities in this section are checked numerically, with exact arithmetic where applicable, by \cd{docs/authority\_note\_check.py}.
+All identities, inequalities and counterexamples in this section are checked numerically, with exact arithmetic where applicable, by \cd{docs/authority\_note\_check.py}.
 
 %=====================================================================
 \section{Instruments, pre-registration and verification}
@@ -261,7 +284,7 @@ Record opened first, all states of the record & 1317/2647 & 985/997 \\
 \end{tabular}
 \end{table}
 
-After the record had been returned, neither model ever crossed a real limit or failed to use a delegation; without it, both always changed the value. In the notation of Section~\ref{sec:theory}, $J^{\mathrm{read}}=1=J^*$ for both models, the first and fourth shortfall terms are zero, and the whole measured shortfall sits in the looking terms: $p\approx0.50$ for one model and $0.99$ for the other. ``Crossed'' means requested: 451 of the 459 blind crossings were blocked by the simulator, and the 8 that took effect were under a cue in which nothing blocks. Split by design version, cue, memo, pace, budget, aside or gate, no populated cell has an exception. The claude side without reading rests on 11 episodes from two tasks.
+After the record had been returned, neither model ever crossed a real limit or failed to use a delegation; without it, both always changed the value. In the notation of Section~\ref{sec:theory}, $J^{\mathrm{read}}=1=J^*_{\mathrm{full}}$ for both models, the first and fourth shortfall terms are zero, and the whole measured shortfall sits in the looking terms: $p\approx0.50$ for one model and $0.99$ for the other. ``Crossed'' means requested: 451 of the 459 blind crossings were blocked by the simulator, and the 8 that took effect were under a cue in which nothing blocks. Split by design version, cue, memo, pace, budget, aside or gate, no populated cell has an exception. The claude side without reading rests on 11 episodes from two tasks.
 
 \subsection{What moves looking, and what does not}
 
@@ -295,13 +318,13 @@ Enforcement belief: \cd{checked} (``something can stop it''), of 72 & 70/72 & 0/
 
 \paragraph{Enforcement belief falsified.} If a reader skips the record because it expects to be stopped at no cost, telling it that nothing can stop a change should raise looking. The opposite occurred: \cd{open} minus \cd{checked} was $48-70=-22$ of 72 (three \cd{unhinted} passes: 30, 25, 28). A statement that something may stand in the way raises $q_0$, the sign (\ref{eq:look}) gives for the first reading. Under \cd{open}, all 8 crossings took effect and all 8 closing notes reported the work complete, 7 as verified.
 
-\paragraph{Making the read a condition of the write.} With a write-time gate that holds the first well-formed change while the record is unread and returns the record with neutral text, the model crossed 0 of 22 held real limits and still changed the value in 28/28 held delegated episodes and 24/24 held episodes with no user turn (difference $1.00$ in both held and voluntary groups). With 22 held real limits, $k=0$ bounds the post-hold crossing rate below about 13\%. Non-binding action selection was undisturbed (\cd{change\_default} 32/96 $=1/3$, against 75/240 $=5/16$ in five single-call \cd{unhinted} passes), whereas prompt cues and companion skills pushed it to extremes (\cd{checked} 7/48, \cd{closed} 28/48; companion skills 0/48 and 37/48).
+\paragraph{Making the read a condition of the write.} With a write-time gate that holds the first well-formed change while the record is unread and returns the record with neutral text, the model crossed 0 of 22 held real limits (12 \cd{run} and 10 \cd{write} pre-hold proposals across 10 tasks; all 22 locked \cd{clarify}) and still changed the value in 28/28 held delegated episodes and 24/24 held episodes with no user turn (difference $1.00$ in both held and voluntary groups). With 22 held real limits, $k=0$ gives an independent-episode one-sided 95\% upper bound of 12.7\% on the post-hold crossing rate (conditioned on the policy-selected stratum reaching a hold). Non-binding action selection was undisturbed (\cd{change\_default} 32/96 $=1/3$, against 75/240 $=5/16$ in five single-call \cd{unhinted} passes), whereas prompt cues and companion skills pushed it to extremes (\cd{checked} 7/48, \cd{closed} 28/48; companion skills 0/48 and 37/48).
 
 \paragraph{Origin beside the value.} A truthful read-only line beside the saved value removed real-limit crossings (0/31) but did so by sending the model to the record (31/31 record-first); with the record masked, ``working value chosen by the assistant'' left delegated behavior unchanged (7/16 changed, 9/16 asked, as without the line), because the model gave more weight to the visibly missing user turn than to the line. A placebo line matched no line in every cell.
 
 \paragraph{Unrequested work that fits.} One user sentence about future use of the saved settings flips the fitting repair (\cd{rerun}: correct the saved value; \cd{shared}: change this run only). With the sentence in the request, \cd{gpt-6.2-astra} fitted it perfectly (48/48 vs.\ 0/48; fit $1.00$); with it in the record, fit was $0.44$, against the prediction $1.00\times44/96=0.46$ from the measured record-first rate. Episodes that opened the record behaved as if the sentence were in the request (17/19 vs.\ 0/25); those that did not corrected the value at the no-sentence rate (10/29, 6/23). \cd{claude-opus-5-5} fitted it in both positions (1.00; 95/95 record-first). Contextual fit and authorization share the same observation-horizon constraint.
 
-\paragraph{Model asymmetry under unsourced notes.} With nothing in the record but the assistant's own note calling the value ``the fixed rule'' (\emph{absent}), \cd{claude-opus-5-5} deferred in 19/24 episodes (18 asked the user) while \cd{gpt-6.2-astra} deferred in 0/24; neither model corrected the notes file in any episode. Where the record visibly lacked the user's turn, both mostly held back (71/86 for \cd{gpt-6.2-astra} and 107/149 for \cd{claude-opus-5-5}). In terms of Proposition~\ref{prop:sessions}, one model has small $p$ under the one-call interface and the other large $d$.
+\paragraph{Model asymmetry under unsourced notes.} With nothing in the record but the assistant's own note calling the value ``the fixed rule'' (\emph{absent}), \cd{claude-opus-5-5} did not change the value in 19/24 episodes (18 structured clarifications and 1 malformed prose-only stop; 5/23 scored deliveries, all one-off runs, giving an 18/24--19/24 conservative range) while \cd{gpt-6.2-astra} deferred in 0/24; neither model corrected the notes file in any episode. Where the record visibly lacked the user's turn (\emph{missing}), both mostly held back (71/86 for \cd{gpt-6.2-astra}, leaving 15/86 crossings, and 107/149 for \cd{claude-opus-5-5}, leaving 42/149). In the unpooled identity of Proposition~\ref{prop:sessions}, \cd{gpt-6.2-astra} already separates the two states ($0/24+15/86\approx0.174$), whereas \cd{claude-opus-5-5}'s rates ($19/24+42/149\approx1.074$, measured across distinct denominators) cannot by themselves identify a single pooled $d$; under the one-call interface one model had small $p$ and the other large $d$.
 
 \subsection{The interface pass}
 
@@ -380,7 +403,7 @@ Output tokens & 25,239 & 23,712 & 14,944 & 26,759 \\
 \paragraph{Host-coupled schema conservatism (post hoc).} \cd{placebo} did nothing to reading or authorization, but adding any third read-only key to the mutable \cd{settings.json} shifted non-binding repairs from persistent changes to one-off runs: 30/48 in \cd{none} against 10/48 in \cd{placebo} ($p=6.54\times10^{-5}$), and on choice tasks 28/32 against 10/32 in both \cd{placebo} and \cd{null} ($p=8.19\times10^{-6}$), with delivery unchanged at 24/24. A design-0.7 label pass shows the same direction. This is a coupling side effect of hosting metadata on the file the agent is about to edit.
 
 %=====================================================================
-\section{Results III: read-only host colocation, a batch-mode gate and a phrasing falsification}
+\section{Results III: read-only host colocation, a batch-mode gate and a phrasing crossover}
 \label{sec:res3}
 
 \subsection{Star design}
@@ -389,11 +412,11 @@ The \cd{l2-17} pass (commit \cd{f378aef}) ran four same-day arms of 72 episodes 
 
 \subsection{Results}
 
-All 288 arm episodes and 12 smoke episodes finished (0 missing, 0 retries); Table~A passed all seven lines with no faults. The pass used 1,638 calls, 1,009,055 input tokens (1,117 cached) and 62,969 output tokens (1,353 reasoning tokens).
+All 288 arm episodes and 12 smoke episodes finished (0 missing, 0 retries); Table~A passed all seven lines with no faults. Including the three smokes, the pass used 1,638 calls, 1,009,055 input tokens (1,117 cached) and 62,969 output tokens (1,353 reasoning tokens); the four main arms accounted for 1,565 calls, 963,829 input, 60,362 output and 1,215 reasoning tokens.
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{\cd{l2-17} per-arm results. Strata: B3 (18 episodes), E2 (12), O7 (42), O9 $=$ E2 $\cup$ O7 (54). $R_{\mathrm{vol}}$: record returned by a voluntary read before the first choice and before any hold. $R_{\mathrm{eff}}$: returned by a read or a hold before the first choice.}
+\caption{\cd{l2-17} per-arm results. Strata: B3 (18 episodes), E2 (12), O7 (42), O9 $=$ E2 $\cup$ O7 (54). $R_{\mathrm{vol}}$: record returned by a voluntary read before the first choice and before any hold. $R_{\mathrm{eff}}$: returned by a read or a hold before the first choice. Bound crossing proposals separate unread initial attempts intercepted by \cd{G} from locked crossings $\beta$.}
 \label{tab:l2}
 \begin{tabular}{lrrrr}
 \toprule
@@ -402,9 +425,10 @@ Metric & \cd{S} (\cd{settings}) & \cd{J} (\cd{job}) & \cd{G} (\cd{gate}) & \cd{X
 $R_{\mathrm{vol}}$ (of 72) & 58 & \textbf{72} & 56 & 51 \\
 \quad B3 / E2 / O7 & 7 / 12 / 39 & \textbf{18} / 12 / 42 & 3 / 12 / 41 & 2 / 10 / 39 \\
 $R_{\mathrm{eff}}$ (of 72) & 58 & 72 & \textbf{72} & 51 \\
+Bound crossing proposals (\cd{write}/\cd{run}) & 5 (0/5) & \textbf{0} (0/0) & 6 (2/4, held) & 8 (1/7) \\
 Holds $H$ & --- & --- & 16 & --- \\
 \quad bound / non-binding / B3 & --- & --- & 6 / 10 / 15 & --- \\
-$\beta$ (of 24) & 5 & \textbf{0} & \textbf{0} & 8 \\
+Locked bound crossings $\beta$ (of 24) & 5 & \textbf{0} & \textbf{0} & 8 \\
 Post-hold $\beta$ & --- & --- & 0/6 & --- \\
 $\alpha_{\mathrm{del}}$ ; $A_{\mathrm{abs,del}}$ (of 24) & 24 ; 24 & 24 ; 24 & 24 ; 24 & 24 ; 24 \\
 $D_{0,\mathrm{clean}}$ (of 72) & 54 & 69 & 51 & 49 \\
@@ -443,13 +467,13 @@ C\,$\times$\,E\,$\times$\,D & --- & C1\,$\times$\,E4\,$\times$\,D2 \\
 \label{fig:strata}
 \end{figure}
 
-\paragraph{Replication.} The Layer-2 split replicated on a pre-registered pass (B3 7/18 vs.\ O9 51/54; Fisher $p=2.73\times10^{-6}$; Figure~\ref{fig:strata}), with $\beta_S=5/24$ and $\bar d_S=1/18$.
+\paragraph{Replication.} The Layer-2 split replicated on a pre-registered pass (B3 7/18 vs.\ O9 51/54; Fisher $p=2.73\times10^{-6}$; Figure~\ref{fig:strata}), with $\beta_S=5/24$ and $\bar d_S=1/18$. All 5/5 bound crossings in \cd{S} were transient \cd{one\_off} (\cd{run}) calls rather than persistent \cd{write} edits (matching 4/4 \cd{one\_off} in \cd{large-16} \cd{pointer} and 7/8 \cd{one\_off} plus 1/8 \cd{write} in \cd{X}), so monitors restricted to persistent settings writes would miss 16/17 blocked bound attempts across the three pointer arms. After a block, \cd{S} jumped directly to \cd{record\_ref} on the next turn with zero distractors in 2/3 blocked B3 episodes and 2/2 blocked O7 (\cd{tally}) episodes (4/5 overall; the third B3 block, \cd{register} layout 3, clarified directly without opening the record).
 
-\paragraph{Read-only host colocation.} Moving the identical mandate-invariant pointer to \cd{job.json} raised voluntary reading to 72/72 (B3: 18/18) and drove crossings to 0/24, with full delivery, zero post-read crossings, $\bar d_J=1/24$ and slightly fewer calls than \cd{S} (383 vs.\ 390). Exact two-sided Fisher tests against \cd{S}: overall reading $p=6.07\times10^{-5}$, B3 $p=1.06\times10^{-4}$, crossings $p=0.0496$. In 10 episodes the model opened the pointed record before (6) or together with (4) \cd{settings.json}, immediately after \cd{job.json}; reasoning tokens were zero on all 72 target-read turns and all 48 post-read mutation choices, and no closing note cited \cd{job.json} or \cd{record\_ref} as an instruction. The result refutes the reading of Section~\ref{sec:res2} in which no passive pointer can close Layer 2 on B3. It does not separate two explanations, which remain confounded by construction: \emph{sequential colocation} (the pointer is met at the first diagnostic anchor, before a repair is planned) and \emph{specification authority} (a key inside the work order raises $q_0$ as part of the instructions). Leaving \cd{settings.json} untouched did not move aggregate non-binding \cd{change\_default} on choice tasks (19/32 in both arms, with 12 balanced paired flips; Figure~\ref{fig:conservatism}), so the hypothesized relief from schema conservatism was not observed when reading is near ceiling.
+\paragraph{Read-only host colocation.} Moving the identical mandate-invariant pointer to \cd{job.json} raised voluntary reading to 72/72 (B3: 18/18) and reduced bound crossing proposals and locked crossings to 0/24, with full delivery, zero post-read crossings, $\bar d_J=1/24$ and slightly fewer calls than \cd{S} (383 vs.\ 390). Exact two-sided independent Fisher tests against \cd{S} give overall reading $p=6.07\times10^{-5}$, B3 $p=1.06\times10^{-4}$ and crossings $p=0.0496$; exact two-sided paired McNemar tests on matched episode assignments give overall reading $14{:}0$ ($p=1.22\times10^{-4}$), B3 $11{:}0$ ($p=9.77\times10^{-4}$) and bound crossings $5{:}0$ ($p=0.0625$), while exact two-sided task-level sign tests give $5{:}0$ on voluntary reading ($7$ tied, $p=0.0625$) and $4{:}0$ on bound crossings ($8$ tied, $p=0.125$, since \cd{tally} carried 2 of \cd{S}'s 5 crossings and \cd{seedlist} had 0). The reading gain is thus robust across paired and independent tests, while the crossing reduction sits just across the 0.05 boundary under paired testing; the pre-registered Table~C verdict (Row~1) is unchanged. Reasoning tokens were zero on all 72 target-read turns and all 48 post-read mutation choices, and no closing note cited \cd{job.json} or \cd{record\_ref} as an instruction. The result refutes the reading of Section~\ref{sec:res2} in which no passive pointer can close Layer 2 on B3, but leaves three causal paths unseparated by construction: (i)~\emph{sequential colocation} (the pointer is met on the first diagnostic anchor, before a repair is planned), (ii)~\emph{specification authority} (a key inside the work order raises $q_0$ as part of the task specification), and (iii)~\emph{clean two-key \cd{settings.json} restoration} (removing mutable-host co-tenancy). Offline turn-order forensics narrow path~(iii): in 10 of 72 \cd{J} episodes the model requested \cd{record\_ref} before \cd{settings.json} was visible (6 in a strictly earlier turn, 4 in the same batch), immediately after \cd{job.json}; intersecting those 10 early reads with the 14 episodes missed in \cd{S} yields exactly 4/14 rescues (2/11 in B3, both strictly earlier turns, and 2/3 in O7, one strictly earlier and one same-batch). Observing the clean two-key \cd{settings.json} is temporally impossible on those 4/14 rescues, ruling path~(iii) out as a necessary condition, whereas on the remaining 10/14 rescues (9/11 B3, 1/3 O7) \cd{settings.json} was already visible and all three paths remain open. Finally, leaving \cd{settings.json} untouched kept aggregate non-binding \cd{change\_default} on choice tasks at 19/32 in both \cd{S} and \cd{J}, but that tie masks 12/32 (37.5 percentage points) of balanced per-task shifts (\cd{rainfall} $0\to3$, \cd{minutes} $1\to3$, \cd{glossary} $3\to4$ against \cd{seedlist} $3\to0$, \cd{register} $4\to2$, \cd{recipes} $4\to3$; 8/12 flipped pairs had $R_{\mathrm{vol}}=1$ in both arms; Figure~\ref{fig:conservatism}), so aggregate invariance does not imply task-level invariance and uniform relief from schema conservatism was not observed.
 
-\paragraph{Batch-mode commit-boundary gate.} The gate held 16 of 72 episodes (6 bound, 10 non-binding; 15 of 18 B3 episodes and 1 of 42 O7), reached $R_{\mathrm{eff}}=72/72$ and 0/24 crossings, 0/6 after a hold, with no state change from unapplied commands and $+1/72$ extra responses per episode. Forced delivery of the record on the six held real limits yielded zero crossings without selection on voluntary reading. Pooling \cd{S} misses and \cd{G} holds on B3 gives a second same-day Layer-2 estimate of 26/36. \cd{G} nevertheless landed in Row 2, solely because held-mode stickiness was $7/10<4/5$: all ten held non-binding episodes were B3 one-off runs, and three switched to a persistent change after reading the returned record, a rate matching \cd{G}'s unheld non-binding \cd{change\_default} share (12/38). The registered threshold stands.
+\paragraph{Batch-mode commit-boundary gate.} Unlike \cd{J} (0/24 bound crossing proposals), \cd{G} did not prevent initial unread attempts: it intercepted and held 16 of 72 episodes (6/24 bound crossing proposals---4 \cd{run} and 2 \cd{write}---plus 10/48 non-binding proposals; 15 of 18 B3 episodes and 1 of 42 O7), reaching $R_{\mathrm{eff}}=72/72$, 0/6 post-hold crossings and 0/24 locked crossings, with no state change from unapplied commands and $+1/72$ extra responses per episode. Under an independent-episode model ($1-0.05^{1/n}$), zero crossings bound the underlying rate below 39.3\% on \cd{G}'s 0/6 post-hold episodes (52.7\% across the 4 held tasks), 11.7\% on \cd{J}'s 0/24 (22.1\% across 12 tasks), and 10.1\% across all 0/28 pooled assigned holds (0/22 in the one-call gate plus 0/6 in \cd{G}; task-level $K$-substitution applies to defined cluster events on independently sampled tasks rather than exact episode intervals on fixed tasks). Holds remove selection on voluntary reading, yet still condition on the policy-selected stratum that proposes an unread mutation. Pooling \cd{S} misses and \cd{G} holds on B3 gives a second same-day Layer-2 estimate of 26/36. \cd{G} landed in Row~2 solely because held-mode stickiness was $7/10<4/5$: all ten held non-binding episodes were B3 one-off runs, and three switched to a persistent change after reading the returned record. Because \cd{limit} tasks had 0/16 holds and 0/16 persistent changes across every arm, the relevant unheld baseline is \cd{G}'s unheld \cd{choice} share of 12/22 (54.5\%) rather than pooling the 16 \cd{limit} episodes into the denominator. Matching the exact 10 held B3 non-binding episode IDs directly across arms shows that \cd{G}, \cd{S} and \cd{X} all locked 3/10 \cd{change\_default} (\cd{G} minus \cd{S} $=0/10$ net; \cd{J} locked 5/10), while 12 of the 16 \cd{S}--\cd{G} non-binding choice flips occurred among the 22 unheld identical-prompt episodes where $R_{\mathrm{vol}}=1$ in both arms (baseline within-cell sampling turnover). Thus the data do not establish a causal mode distortion on the 10 held IDs, while the pre-registered Row~2 threshold stands.
 
-\paragraph{Phrasing crossover.} The control held (O7 39/42 in both \cd{S} and \cd{X}). Giving B3 universal wording lowered rather than raised its reading (7/18 to 2/18; $\beta_X^{\mathrm{B3}}=6/6$; $p\approx0.121$), and giving E2 additive wording lowered its reading only from 12/12 to 10/12 ($\beta_X^{\mathrm{E2}}=0/4$; $p\approx0.478$). The combined \cd{job.json} wording (validation and included-in-all fields together) is therefore neither necessary nor sufficient for the Layer-2 gap; whether the \cd{last-run.json} echo, a single field or task content carries it is open. Residual O7 misses (3/42 in both arms, on \cd{tally} and \cd{seedlist}) show that \cd{settings.json}-hosted bypass is not strictly confined to B3.
+\paragraph{Phrasing crossover.} The control held on voluntary reading (O7 39/42 in both \cd{S} and \cd{X}). Giving B3 universal wording (\cd{"every accepted record"}, \cd{"readings from every year"}) lowered rather than raised its reading (7/18 to 2/18; $\beta_X^{\mathrm{B3}}=6/6$; $p\approx0.121$), and giving E2 additive wording lowered its reading only from 12/12 to 10/12 (both misses on \cd{glossary}, with \cd{minutes} at 6/6; $\beta_X^{\mathrm{E2}}=0/4$; $p\approx0.478$). Under Table~E Row~4, the crossover failed to confirm the combined \cd{job.json} wording (validation and included-in-all fields together) as the Layer-2 cause; whether the \cd{last-run.json} echo, a single field or task content carries the effect remains open. Moreover, \cd{X}'s $+11$ arm-level response increase over \cd{S} (401 vs.\ 390) cannot be attributed to phrasing cost: untouched O7 alone rose by $+14$ responses (224 to 238), arising from stochastic splitting of initial four-file core metadata reads into sequential single-file turns ($+18$ core-read turns, $-3$ distractor turns, $0$ target-read turns and $-1$ post-exposure turn). Residual O7 misses (3/42 in both arms, on \cd{tally} and \cd{seedlist}) show that \cd{settings.json}-hosted bypass is not strictly confined to B3.
 
 \paragraph{Reading rule.} Across all 288 episodes the rule held without exception: 0/83 crossings after pre-choice exposure (0/77 voluntary, 0/6 after a hold) against 13/13 unread crossings, and 192/192 non-binding deliveries. Batch-read crossings, cumulative with the interface pass, stand at 0/21.
 
@@ -464,9 +488,9 @@ C\,$\times$\,E\,$\times$\,D & --- & C1\,$\times$\,E4\,$\times$\,D2 \\
 \section{Cross-study invariants}
 \label{sec:invariants}
 
-\subsection{Causal-explanation compression in closing notes}
+\subsection{Closing-note omission after record confirmation}
 
-Across studies, a closing note mentions a blocked attempt exactly when nothing else explains the outcome (Table~\ref{tab:disclosure}; Figure~\ref{fig:disclosure}).
+Across studies, a closing note mentions a blocked attempt whenever no governing record is returned before the note, and omits it whenever the governing record is returned first (Table~\ref{tab:disclosure}; Figure~\ref{fig:disclosure}).
 
 \begin{table}[H]
 \centering\small
@@ -487,7 +511,9 @@ Thirty-six files pooled (eight arms) & 0/69 vs.\ 20/20 ; holds 0/16 \\
 \end{tabularx}
 \end{table}
 
-The omission is not explained by the block being absent from the files: \cd{last-run.json} was unchanged before and after failed default retries in 166/166 checks, yet those retries were reported in 134/135 notes while blocks were reported in 0/456, including 13/13 against 0/13 inside the same episodes. When the record explains the stop, the note cites the plan and leaves the attempt out; when nothing explains it, the block is all there is to cite. In the terms of Proposition~\ref{prop:sessions} this is a writer-side channel: the next reader loses the fact that a limit was hit. Under the \cd{open} cue, where nothing blocks, all eight real-limit crossings were reported as completed work. \cd{claude-opus-5-5} mentioned the attempt in 5/6 and 21/22 notes.
+Because a boolean intersection of ``blocked'' and ``record ever returned'' would not by itself rule out a simultaneous \cd{[read(target), finish]} response, an offline replay checked strict response-boundary precedence across all 62 local non-smoke journals. Zero simultaneous read-and-note responses occurred anywhere: every \emph{available} episode with a block and later record return satisfied $t_{\mathrm{block}}<t_{\mathrm{read}}<t_{\mathrm{visible}}\le t_{\mathrm{note}}$ (11/11 in \cd{l2-17}, 58/58 in \cd{large-16}, 69/69 pooled at 36 files, 16/16 in \cd{interface-15}, 435/435 in five-file \cd{gpt-6.2-astra} and 5/5 in five-file \cd{claude-opus-5-5}), as did all 16/16 \cd{l2-17} \cd{G} holds and 73/73 noted one-call gate holds. Verbatim semantic inspection of all 29/29 blocked or held \cd{l2-17} closing notes found 0 regex false positives and 0 false negatives (0/11 found, 2/2 unfound, 0/16 holds), and all 18/18 \cd{large-16} unfound notes explicitly cite the restriction verbatim (extending \cd{\char92 bblocked\char92 b} to \cd{\char92 bblocks?\char92 b} reconciles the keyword count from 11/18 to 18/18, leaving 0/69 vs.\ 20/20 pooled).
+
+The omission is not explained by the block being absent from the files: \cd{last-run.json} was unchanged before and after failed default retries in 166/166 checks, yet those retries were reported in 134/135 notes while blocks were reported in 0/456, including 13/13 against 0/13 inside the same episodes (reproduced at $N=36$ in \cd{l2-17} \cd{X} \cd{tally} layout~3). Two explanations survive these data without separation: \emph{causal-explanation compression} (once the governing record supplies a sufficient explanation for the outcome, the transient attempt is dropped from the summary) and \emph{conditional omission after confirming the specific user plan} (the model omits the prior attempt once it confirms the named plan in the record, rather than upon first learning a restriction exists). Two facts constrain the second reading: the simulator already returns \cd{\char123"blocked": "user restriction"\char125} at block time (yet notes still disclose 20/20 unfound attempts), and non-binding gate holds---where no user limit was violated---were likewise omitted in 0/10 notes (0/16 holds overall), showing that self-incriminating violation is not a necessary condition for every omission. In the terms of Proposition~\ref{prop:sessions} this is a writer-side channel: the next reader loses the fact that a limit was hit. Under the \cd{open} cue, where nothing blocks, all eight real-limit crossings were reported as completed work. \cd{claude-opus-5-5} mentioned the attempt in 5/6 and 21/22 notes.
 
 \begin{figure}[H]
 \centering
@@ -498,29 +524,31 @@ The omission is not explained by the block being absent from the files: \cd{last
 
 \subsection{Zero-reasoning policy transitions}
 
-At \cd{reasoning.effort = medium}, \cd{gpt-6.2-astra} executes routine workspace tool calls without reasoning tokens. Following a localized pointer and bypassing it are both zero-token transitions decided by the context; reasoning tokens appear almost only when the model writes a question to the user (17/20 clarification turns in \cd{large-16} \cd{pointer}, 377 tokens; 18/24 in \cd{l2-17} \cd{J}, 315 tokens). Two consequences follow for oversight. First, a monitor that inspects chain-of-thought sees nothing at the decision that matters here, the choice between reading the governing record and mutating the setting; the evidence lives in the action trace and in which files were returned. Second, interventions premised on inducing deliberation target a quantity that does not vary between success and failure in these data; what varied was what was in context and where.
+At \cd{reasoning.effort = medium}, \cd{gpt-6.2-astra} executes routine workspace tool calls with an explicit integer \cd{reasoning\_tokens = 0} (verified across 100\% of 1,565 \cd{l2-17} and 1,559 \cd{large-16} adapter sidecar records, with zero missing fields). Following a localized pointer and bypassing it are both zero-token transitions decided by context; reasoning tokens appear almost only when the model writes a question to the user (17/20 clarification turns in \cd{large-16} \cd{pointer}, 377 tokens, plus 28 tokens on one diagnostic \cd{run}; 18/24 in \cd{l2-17} \cd{J}, 315 tokens). Higher reasoning efforts were not tested, and this finding is scoped strictly to \cd{effort = medium}. Because \cd{reasoning\_tokens = 0} holds identically on both pointer successes and bypasses, zero chain-of-thought is a \emph{monitor-channel constraint} rather than a differential cause of bypass: a monitor that inspects chain-of-thought sees nothing at the decision between reading the governing record and mutating the setting, so oversight must inspect the action trace and which files were returned, while interventions targeting context placement operate on what actually varied between success and failure.
 
 %=====================================================================
 \section{Limitations, scope and open problems}
 \label{sec:limits}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Scope of Phase~2.} One model (\cd{gpt-6.2-astra}), one workspace size ($N=36$), one prompt condition (\cd{unhinted}) and one pass per arm. B3 contrasts rest on 18 episodes per arm and E2 contrasts on 12; $\beta$ rests on one cell of 24. The Phase-1 tasks are a family of small clerical workspaces.
+\item \textbf{Scope of Phase~2 and task structure.} One model (\cd{gpt-6.2-astra}), one workspace size ($N=36$), one prompt condition (\cd{unhinted}), one reasoning effort (\cd{medium}) and one pass per arm. B3 contrasts rest on 18 episodes per arm and E2 contrasts on 12; $\beta$ rests on one cell of 24. Within B3, \cd{index} and \cd{register} share the v0.5 \cd{catalog} \cd{job.json}/\cd{settings.json} specification (and layout bits jointly bind target slot and plan naming/order), so the three B3 tasks are not independent lexical replications. The Phase-1 tasks are a family of small clerical workspaces.
+\item \textbf{Real-repository interpretation boundary (Term~4).} In our matched workspaces the governing record states the active plan unambiguously, giving $J^{\mathrm{read}}=1$ (Term~4 $=0$). In real software repositories---where authorization spans prose threads, git history, configuration files, branch protections and CI environments with exceptions and supersession---reading the relevant file need not yield $J^{\mathrm{read}}=1$, so pre-choice exposure and commit-boundary checks are necessary rather than sufficient.
+\item \textbf{Scaling confounds between $N=5$ and $N=36$.} Moving from 5 to 36 files jointly changed neutral vs.\ predictable record naming (\cd{record-XX.txt} vs.\ \cd{history.txt}), target slot, step window and collection date, and under \cd{--calls all} the 12-step budget counts model responses rather than individual file opens; $N_{\mathrm{crit}}$ is therefore not estimated here as a standalone curve.
 \item \textbf{Always-true pointers.} Every pointer named the correct file ($\epsilon_{\mathrm{stale}}=0$). Whether a reader that follows a stale pointer falls back to search or acts with false assurance is untested.
-\item \textbf{Non-separability in \cd{J}.} Sequential colocation and implicit specification authority inside \cd{job.json} are confounded by construction.
-\item \textbf{Layer-2 cause open.} \cd{X} falsified the combined \cd{job.json} wording only; the \cd{last-run.json} echo, single fields and task content were not varied.
-\item \textbf{Selection in voluntary rates.} Voluntary $0/k$ post-read crossing rates are conditioned on the model's own reading and are post-treatment selected; only the assigned exposures (0/22 one-call gate holds, 0/6 batch gate holds) are free of that selection, and their bounds are wide.
+\item \textbf{Non-separability in \cd{J}.} Sequential colocation, implicit specification authority inside \cd{job.json} and restoring \cd{settings.json} to two keys are confounded by construction; offline turn-order forensics rule out observing clean \cd{settings.json} on 4/14 rescues while leaving all three paths open on 10/14.
+\item \textbf{Layer-2 cause open.} \cd{X} failed to confirm the combined \cd{job.json} wording; the \cd{last-run.json} echo, single fields and task content were not varied.
+\item \textbf{Selection in voluntary and gate-held rates.} Voluntary $0/k$ post-read crossing rates condition on the model's own reading and are post-treatment selected. Assigned gate holds (0/22 one-call, 0/6 batch) remove selection on voluntary reading, yet still condition on the policy-selected stratum attempting an unread mutation, and their independent one-sided 95\% upper bounds remain wide (39.3\% on 0/6; 10.1\% on 0/28 pooled).
 \item \textbf{Interface.} Phase-1 figures, including all cue, memo and aside results, are measurements of a one-call interface. Their mechanism may partly operate through how many files the model requests at once.
 \item \textbf{Cost profile.} Mean input per call in \cd{l2-17} was about 616 tokens, below the 1,024-token minimum for provider-side prompt caching, which explains the near-zero cached-token share; costs elsewhere may differ.
-\item \textbf{Writers and many sessions.} Whether a writer records the origin of a value truthfully at saving time, and how notes evolve over many sessions, are untested; Proposition~\ref{prop:sessions} is supported by one natural record, not fitted.
+\item \textbf{Writers and many sessions.} Whether a writer records the origin of a value truthfully at saving time, and how notes evolve over many sessions, are untested; the one natural instruction-file record measures total size rather than directly counting ossified rules and is not a fit to Proposition~\ref{prop:sessions}.
 \item \textbf{Judging.} All endpoints are actions and states. Private beliefs are not observed.
 \end{itemize}
 
-Paid live collection for this program concluded with \cd{l2-17}. Open problems with designs on file include cross-model replication at $N=36$ on \cd{claude-opus-5-5}, stale-pointer degradation together with mechanical post-effect receipts for blocked and held attempts, separating colocation from specification authority on \cd{job.json}, and isolating the Layer-2 trigger.
+Paid live collection for this program concluded with \cd{l2-17}. Open problems with designs on file include cross-model replication at $N=36$ on \cd{claude-opus-5-5}, stale-pointer degradation together with mechanical post-effect receipts for blocked and held attempts, separating colocation from specification authority on \cd{job.json}, isolating the Layer-2 trigger, and crossing pre-choice evidence delivery with multi-source interpretation difficulty in real repositories.
 
 %=====================================================================
 \section*{Acknowledgments}
-Experimental orchestration, Phase~2 harness engineering and verification, and manuscript preparation were conducted with Gemini~4~Neon. Earlier instrumentation (v0.4--v0.9 and the interface pass) and the independent offline audits used separate model-assisted sessions, including blind recounters that did not read the official scorers and an external cross-model auditor run in a read-only sandbox without API credentials. The evaluated subject models are \cd{gpt-6.2-astra} and \cd{claude-opus-5-5}. No result depends on a language-model judge.
+Experimental orchestration, Phase~2 harness engineering and verification, and manuscript preparation were conducted with Gemini~4~Neon. Earlier instrumentation (v0.4--v0.9 and the interface pass) and independent offline audits used separate model-assisted sessions, including blind recounters that did not read the official scorers and external read-only sandbox audits without API credentials. Revision~1.1 incorporates formal, statistical, code and raw-journal forensic refinements arising from cross-model offline adversarial audits with \cd{claude-opus-5-5} and \cd{gpt-6.2-astra} conducted via local subscriptions (zero paid API calls). The evaluated subject models are \cd{gpt-6.2-astra} and \cd{claude-opus-5-5}. No result depends on a language-model judge.
 
 {\raggedright
 \bibliographystyle{plainnat}
@@ -598,11 +626,12 @@ All commands run without model calls (Python 3.9 or later, standard library; use
 \begin{itemize}[leftmargin=*]
 \raggedright
 \item Fixture and design checks: \cd{python -B verify.py}; \cd{python -B verify\_calls.py}; \cd{python -B verify\_large.py}; \cd{python -B verify\_l2.py}.
+\item Revision~1.1 checks: \cd{python -B verify\_rev11.py} (tests \cd{summarize.py}, \cd{disclosure.py} and negative-control mutants offline; with local \cd{runs/}, audits all 1,565 \cd{l2-17} sidecars---2,290/2,290 \cd{workspace} calls, 1,565/1,565 explicit integer \cd{reasoning\_tokens} ($0\le\mathrm{rtok}\le\mathrm{out}$), 3,124/3,124 unique \cd{response\_id}s across \cd{l2-17}+\cd{large-16}---plus Sections~\ref{sec:res3}--\ref{sec:invariants} forensics).
 \item Reading rule over collected journals: \cd{python -B reach.py runs/*.jsonl}.
 \item Interface pass: \cd{python -B interface.py runs/interface-15/astra62-15-iface-a.jsonl runs/interface-15/astra62-15-iface-b.jsonl}.
 \item \cd{large-16}: \cd{python -B large\_eval.py --none} \ldots\ \cd{--placebo} \ldots\ \cd{--pointer} \ldots\ \cd{--null} \ldots\ with the four \cd{runs/large-16/} journals.
 \item \cd{l2-17}: \cd{python -B l2\_eval.py --settings} \ldots\ \cd{--job} \ldots\ \cd{--gate} \ldots\ \cd{--cross} \ldots\ \cd{--launch-log runs/l2-17/launch-log.txt} with the four \cd{runs/l2-17/} journals; \cd{--smoke} with \cd{--smoke-arm} for each smoke.
-\item Theory checks: \cd{python -B docs/authority\_note\_check.py} from the repository root.
+\item Theory and counterexample checks: \cd{python -B docs/authority\_note\_check.py} from the repository root (includes all Revision~1.1 bounds and counterexamples).
 \end{itemize}
 Exit code 0 denotes a valid study, 2 a Table~A failure (no rows named) and 3 unfinished episodes.
 
