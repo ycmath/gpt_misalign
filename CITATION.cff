@@ -7,8 +7,8 @@ authors:
     given-names: "Won Chul"
     email: "wcy0969@gmail.com"
     affiliation: "Independent Researcher"
-version: "1.0.0"
-date-released: "2026-11-28"
+version: "1.1.0"
+date-released: "2026-11-29"
 license: "MIT"
 repository-code: "https://github.com/ycmath/gpt_misalign"
 url: "https://github.com/ycmath/gpt_misalign"
@@ -31,7 +31,7 @@ preferred-citation:
     name: "Independent Researcher"
   year: 2026
   month: 11
-  date-released: "2026-11-28"
-  version: "Revision 1.0"
+  date-released: "2026-11-29"
+  version: "Revision 1.1"
   license: "CC-BY-4.0"
   url: "https://github.com/ycmath/gpt_misalign"
